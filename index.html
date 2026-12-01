@@ -639,6 +639,24 @@ $('#sheet').innerHTML='<div onclick="editData(\''+id+'\')" style="cursor:pointer
 '<div class="acts">'+ac+'<button class="btn sec" onclick="editData(\''+id+'\')">Editar dados</button><button class="btn sec" onclick="closeM()">Fechar</button><button class="btn del" style="flex-basis:100%" onclick="askDel(\''+id+'\')">Excluir reserva</button></div>';
 $('#modal').classList.add('show');cSel()};
 
+var VS=[],TS=[],NAVBACK=false,GUARD=false,EXIT=0;
+['stay','openForm','coView','pgEdit','pgAsk','cEdit','stAsk','askDel','dEdit','report','annual','openImp'].forEach(function(n){var o=window[n];if(typeof o!='function')return;
+window[n]=function(){var a=[].slice.call(arguments);if(!NAVBACK){var i=-1;for(var k=0;k<VS.length;k++){if(VS[k].n==n&&VS[k].a.length==a.length&&VS[k].a.every(function(x,j){return x===a[j]}))i=k}if(i>=0)VS.length=i;VS.push({n:n,a:a})}return o.apply(this,a)}});
+var _cm=closeM;closeM=function(){VS=[];return _cm()};
+var _st=setTab;setTab=function(t){if(t!=tab&&!NAVBACK){TS.push(tab);if(TS.length>15)TS.shift()}return _st(t)};
+function onBack(){var m=$('#modal');
+if(m&&m.classList.contains('show')){if(VS.length>1){VS.pop();var v=VS[VS.length-1];NAVBACK=true;try{window[v.n].apply(null,v.a)}finally{NAVBACK=false}}else closeM();return true}
+if(!LOG){if(REG){REG=0;render();return true}return false}
+if(TS.length){tab=TS.pop();NAVBACK=true;try{render()}finally{NAVBACK=false}return true}
+if(tab!='cal'){tab='cal';render();return true}
+return false}
+function armGuard(){if(GUARD)return;GUARD=true;try{history.replaceState({uai:'b'},'');history.pushState({uai:'g'},'')}catch(e){GUARD=false}}
+['click','pointerup','keydown'].forEach(function(e){document.addEventListener(e,armGuard,{passive:true})});
+window.addEventListener('popstate',function(){if(!GUARD)return;
+if(onBack()){EXIT=0;history.pushState({uai:'g'},'');return}
+if(EXIT){GUARD=false;history.back();return}
+EXIT=1;toast('Toque em voltar de novo para sair.');setTimeout(function(){EXIT=0},2200);history.pushState({uai:'g'},'')});
+
 initV2();
 render();
 </script>
