@@ -587,6 +587,20 @@ function calcRest(){var r=CURR||{},e=$('#f_rest');if(!e)return;var rm=+$('#f_roo
 e.innerHTML=brl(Math.max(rest,0))+((+r.paid||0)>0?'<div class="mut" style="font-weight:400;font-size:12.5px">Já pago: '+brl(r.paid)+'</div>':'')}
 var _of=openForm;openForm=function(r){CURR=r;_of(r);calcRest()};
 
+function pgSync(r){var s=0;(r.pgs||[]).forEach(function(p){s+=p.v});r.paid=Math.round(s*100)/100;r.pc=bsum(r.pgs||[],'credito');r.pd=bsum(r.pgs||[],'debito');if(r.status=='encerrada')r.fech=calc([r])}
+var _sy3=stay;stay=function(id){_sy3(id);var r=fr(id);if(!r||!(r.pgs||[]).length)return;
+var rows=r.pgs.map(function(p,i){return '<div class="row" style="padding:6px 0;border-bottom:1px solid var(--bd)"><span>'+br(p.d)+', '+esc(FN[p.f]||p.f)+'</span><span>'+brl(p.v)+' <button class="btn sec" style="padding:2px 10px" onclick="pgEdit(\''+id+'\','+i+')">Editar</button></span></div>'}).join('');
+var h='<div class="card" style="margin-top:12px"><b>Pagamentos registrados</b>'+rows+'</div>',pv=$('#p_v'),t=pv?pv.closest('.card'):null,a=$('#sheet .acts');
+if(t)t.insertAdjacentHTML('beforebegin',h);else if(a)a.insertAdjacentHTML('beforebegin',h)};
+function pgEdit(id,i){var r=fr(id),p=r.pgs[i];if(!p)return;
+var op=(p.f=='ni'?'<option value="ni" selected>Sem forma informada</option>':'')+FP.replace('value="'+p.f+'"','value="'+p.f+'" selected');
+$('#sheet').innerHTML='<h2>Editar pagamento</h2><div class="mut">'+esc(r.guest)+', '+br(p.d)+'</div><div class="g2"><div><label>Valor (R$)</label><input id="e_v" type="number" inputmode="decimal" min="0" step="0.01" value="'+p.v+'"></div><div><label>Forma</label><select id="e_f">'+op+'</select></div></div><div class="err" id="e_m"></div><div class="acts"><button class="btn" onclick="pgSave(\''+id+'\','+i+')">Salvar</button><button class="btn sec" onclick="stay(\''+id+'\')">Voltar</button><button class="btn del" style="flex-basis:100%" onclick="pgAsk(\''+id+'\','+i+')">Remover pagamento</button></div>';
+$('#modal').classList.add('show')}
+function pgSave(id,i){var r=fr(id),v=+$('#e_v').value,f=$('#e_f').value;if(!(v>0)){$('#e_m').textContent='Informe um valor maior que zero.';return}r.pgs[i].v=v;r.pgs[i].f=f;pgSync(r);save();render();stay(id)}
+function pgAsk(id,i){var r=fr(id),p=r.pgs[i];if(!p)return;
+$('#sheet').innerHTML='<h2>Remover este pagamento?</h2><div class="card"><b>'+brl(p.v)+'</b> ('+esc(FN[p.f]||p.f)+', '+br(p.d)+')<div class="mut">Reserva de '+esc(r.guest)+'</div></div>'+(r.status=='encerrada'?'<div class="card" style="border-color:#c0392b"><b style="color:#c0392b">Atenção</b><br>A estadia já foi encerrada. Os relatórios serão recalculados.</div>':'')+'<div class="acts"><button class="btn" style="background:#c0392b;color:#fff" onclick="pgDel(\''+id+'\','+i+')">Sim, remover</button><button class="btn sec" onclick="pgEdit(\''+id+'\','+i+')">Não, voltar</button></div>'}
+function pgDel(id,i){var r=fr(id);r.pgs.splice(i,1);pgSync(r);save();render();stay(id)}
+
 initV2();
 render();
 </script>
