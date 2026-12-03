@@ -111,6 +111,21 @@ nav.tabs button.on{color:var(--di)}
 header .btn{white-space:nowrap;padding:9px 12px;font-size:14px}
 h1{font-size:23px}
 h1 span{white-space:nowrap}
+
+:root{--we:#efe3c4;--hol:#f4cbb9}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--we:#3b2622;--hol:#5c3023}}
+:root[data-theme="dark"]{--we:#3b2622;--hol:#5c3023}
+th.we,td.we{background:var(--we)}
+th.hol,td.hol{background:var(--hol)}
+th.hol{font-weight:700}
+.np-head{display:flex;align-items:center;gap:8px;background:#c0472d;color:#fff;margin:-16px -14px 10px;padding:12px 14px;font-weight:700;border-radius:16px 16px 0 0}
+.np-dot{width:10px;height:10px;border-radius:50%;background:#f9a431;animation:npp 1.2s ease-in-out infinite}
+@keyframes npp{50%{transform:scale(1.6);opacity:.5}}
+.rmgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rmb{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:12px;padding:10px;cursor:pointer;font-family:inherit;font-size:14px}
+.rmb span{font-size:12.5px;color:var(--mut)}
+.rmb:not(.off):active{border-color:var(--pri)}
+.rmb.off{opacity:.45;cursor:not-allowed}
 </style>
 </head>
 <body>
@@ -171,17 +186,17 @@ function vCal(){
   var ci=arr(T,'in').length,co=arr(T,'out').length;
   var h=banner()+'<div class="stats"><div class="stat"><b>'+occ+'/'+S.rooms.length+'</b><span>Quartos ocupados hoje</span></div><div class="stat"><b>'+ci+'</b><span>Chegadas hoje</span></div><div class="stat"><b>'+co+'</b><span>Saídas hoje</span></div></div>';
   h+='<div class="nav"><button class="btn sec" onclick="mv(-7)">‹ 7 dias</button><button class="btn sec" onclick="start=today();render()">Hoje</button><button class="btn sec" onclick="mv(7)">7 dias ›</button></div>';
-  h+='<div class="wrap"><table><thead><tr><th class="rn"></th>'+days.map(function(d){return '<th class="'+(d==T?'t':'')+'">'+WD[new Date(d+'T12:00:00').getDay()]+'<br><b>'+d.slice(8)+'</b></th>'}).join('')+'</tr></thead><tbody>';
+  h+='<div class="wrap"><table><thead><tr><th class="rn"></th>'+days.map(function(d){return '<th class="'+(d==T?'t ':'')+dcls(d)+'" title="'+esc(dname(d))+'">'+WD[new Date(d+'T12:00:00').getDay()]+'<br><b>'+d.slice(8)+'</b></th>'}).join('')+'</tr></thead><tbody>';
   S.rooms.forEach(function(r){
     var c='';i=0;
     while(i<days.length){
       var d=days[i],x=resAt(r.id,d);
       if(x){var n=1;while(i+n<days.length&&days[i+n]<x.out)n++;c+='<td class="o '+x.src+'" colspan="'+n+'" tabindex="0" onclick="edit(\''+x.id+'\')">'+esc(x.guest.split(' ')[0])+'</td>';i+=n}
-      else{c+='<td tabindex="0" onclick="newRes('+r.id+',\''+d+'\')"></td>';i++}
+      else{c+='<td class="'+dcls(d)+'" tabindex="0" onclick="newRes('+r.id+',\''+d+'\')"></td>';i++}
     }
     h+='<tr><th class="rn">'+esc(r.name)+'</th>'+c+'</tr>';
   });
-  h+='</tbody></table></div><div class="leg">'+Object.keys(SRC).map(function(k){return '<span><i class="dot" style="background:var(--'+({booking:'bk',direta:'di',whatsapp:'wa'})[k]+')"></i>'+SRC[k]+'</span>'}).join('')+'</div><p class="mut">Toque num dia vazio para criar uma reserva. Toque numa reserva para editar.</p>';
+  h+='</tbody></table></div><div class="leg">'+Object.keys(SRC).map(function(k){return '<span><i class="dot" style="background:var(--'+({booking:'bk',direta:'di',whatsapp:'wa'})[k]+')"></i>'+SRC[k]+'</span>'}).join('')+'<span><i class="dot" style="background:var(--we)"></i>Fim de semana</span><span><i class="dot" style="background:var(--hol)"></i>Feriado</span></div><p class="mut">Toque num dia vazio para criar uma reserva. Toque numa reserva para editar.</p>';
   return h;
 }
 function mv(n){start=add(start,n);render()}
@@ -214,12 +229,12 @@ function edit(id){openForm(S.res.filter(function(r){return r.id==id})[0])}
 function openForm(r){
   var w=waLink(r.phone);
   $('#sheet').innerHTML='<h2>'+(r.id?'Editar reserva':'Nova reserva')+'</h2>'+
-  '<label>Nome do hóspede</label><input id="f_guest" value="'+esc(r.guest)+'" autocomplete="off">'+
+  (r.id?'':'<div class="card" style="margin:0 0 10px"><b>Importar de um PDF</b><p class="mut" style="margin:4px 0 8px">Anexe a confirmação da reserva em PDF e os campos são preenchidos para você conferir.</p><input type="file" id="f_pdf" accept="application/pdf" onchange="readPdf(this)"><div id="pdf_m" class="mut" style="margin-top:6px"></div><details><summary class="mut">Texto lido</summary><pre id="pdf_t" style="white-space:pre-wrap;font-size:11px;max-height:140px;overflow:auto"></pre></details></div>')+'<label>Nome do hóspede</label><input id="f_guest" value="'+esc(r.guest)+'" autocomplete="off">'+
   '<div class="g2"><div><label>Telefone</label><input id="f_phone" type="tel" value="'+esc(r.phone)+'" placeholder="(11) 90000-0000"></div><div><label>E-mail</label><input id="f_email" type="email" value="'+esc(r.email)+'"></div></div>'+
   '<div class="g2"><div><label>Quarto</label><select id="f_room" onchange="calcRest()">'+(r.room?'':'<option value="">Escolher quarto</option>')+S.rooms.map(function(x){return '<option value="'+x.id+'"'+(x.id==r.room?' selected':'')+'>'+esc(x.name)+'</option>'}).join('')+'</select></div><div><label>Origem</label><select id="f_src">'+Object.keys(SRC).map(function(k){return '<option value="'+k+'"'+(k==r.src?' selected':'')+'>'+SRC[k]+'</option>'}).join('')+'</select></div></div>'+
   '<div class="g2"><div><label>Entrada</label><input id="f_in" onchange="calcRest()" type="date" value="'+r.in+'"></div><div><label>Saída</label><input id="f_out" onchange="calcRest()" type="date" value="'+r.out+'"></div></div>'+
   '<div class="g2"><div><label>Valor total (R$)</label><input id="f_total" oninput="calcRest()" type="number" inputmode="decimal" min="0" value="'+r.total+'" placeholder="Automático"></div><div><label>Pagamento agora (R$)</label><input id="f_paid" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0,00" oninput="calcRest()"></div></div>'+
-  '<div class="g2"><div><label>Forma do pagamento</label><select id="f_forma">'+FP+'</select></div><div><label>Falta receber</label><div id="f_rest" style="padding:10px 0;font-weight:700"></div></div></div><label>Nº da reserva no Booking (opcional)</label><input id="f_bid" inputmode="numeric" value="'+esc(r.bid||'')+'">'+'<label>Observações</label><input id="f_notes" value="'+esc(r.notes)+'">'+
+  '<div class="g2"><div><label>Forma do pagamento</label><select id="f_forma">'+FP+'</select></div><div><label>Falta receber</label><div id="f_rest" style="padding:10px 0;font-weight:700"></div></div></div><label>Nº da reserva no Booking (opcional)</label><input id="f_bid" inputmode="numeric" value="'+esc(r.bid||'')+'">'+'<label>Configuração do quarto</label><select id="f_bed"><option value=""'+(r.bed?'':' selected')+'>Não informado</option>'+BEDS.map(function(b){return '<option'+(b==r.bed?' selected':'')+'>'+b+'</option>'}).join('')+'</select><label>Observações</label><textarea id="f_notes" rows="3">'+esc(r.notes)+'</textarea>'+
   '<div class="err" id="err"></div><div class="acts"><button class="btn" onclick="saveRes(\''+r.id+'\')">Salvar reserva</button><button class="btn sec" onclick="closeM()">Cancelar</button>'+(r.id?'<button class="btn del" onclick="delRes(\''+r.id+'\')">Excluir</button>':'')+'</div>'+
   (w?'<p style="margin-top:12px"><a class="wa" href="'+w+'" target="_blank" rel="noopener">Abrir conversa no WhatsApp</a></p>':'');
   $('#modal').classList.add('show');
@@ -233,7 +248,7 @@ if(!rm){e.textContent='Escolha o quarto.';return}
   var c=S.res.filter(function(x){return x.id!=id&&!x.cancel&&x.room==rm&&x.in<b&&a<x.out})[0];
   if(c){e.textContent=room(rm).name+' já está reservado para '+c.guest+' de '+br(c.in)+' a '+br(c.out)+'. Escolha outro quarto ou outras datas.';return}
   var tv=$('#f_total').value,total=tv===''?nights(a,b)*room(rm).price:+tv;
-  var o={id:id||(crypto.randomUUID?crypto.randomUUID():'r'+Date.now().toString(36)),room:rm||null,guest:g,phone:$('#f_phone').value.trim(),email:$('#f_email').value.trim(),in:a,out:b,src:$('#f_src').value,total:total,paid:(S.res.filter(function(x){return x.id==id})[0]||{}).paid||0,notes:$('#f_notes').value.trim(),bid:$('#f_bid').value.trim(),cancel:(S.res.filter(function(x){return x.id==id})[0]||{}).cancel};
+  var o={id:id||(crypto.randomUUID?crypto.randomUUID():'r'+Date.now().toString(36)),room:rm||null,guest:g,phone:$('#f_phone').value.trim(),email:$('#f_email').value.trim(),in:a,out:b,src:$('#f_src').value,total:total,paid:(S.res.filter(function(x){return x.id==id})[0]||{}).paid||0,notes:$('#f_notes').value.trim(),bid:$('#f_bid').value.trim(),bed:$('#f_bed').value,cancel:(S.res.filter(function(x){return x.id==id})[0]||{}).cancel};
   var i=S.res.map(function(x){return x.id}).indexOf(id);
   if(i>-1)S.res[i]=Object.assign({},S.res[i],o);else S.res.push(o);
   var pv=+$('#f_paid').value||0;if(pv>0)rec(S.res[i>-1?i:S.res.length-1],pv,$('#f_forma').value);
@@ -515,10 +530,10 @@ function bsum(L,f){return L.filter(function(p){return p.f==f}).reduce(function(s
 function mapRes(r,C,P){var cs=C.filter(function(x){return x.reserva_id==r.id}).map(function(x){return {n:x.produto,v:+x.valor_unit,q:x.quantidade}}),
 ps=P.filter(function(x){return x.reserva_id==r.id}).map(function(x){return {d:String(x.criado_em).slice(0,10),v:+x.valor,f:x.forma}}),paid=+r.pago||0,sm=ps.reduce(function(s,p){return s+p.v},0);
 if(paid-sm>0.005)ps.push({d:r.entrada,v:paid-sm,f:'ni'});
-return {id:r.id,room:r.quarto_id,guest:r.hospede,phone:r.telefone||'',email:r.email||'',in:r.entrada,out:r.saida,src:r.origem,total:+r.total||0,paid:paid,notes:r.obs||'',bid:r.booking_id||'',cancel:r.cancelada,status:r.status,fech:r.fechamento||undefined,cin:r.checkin_em||undefined,cend:r.encerrada_em||undefined,cons:cs,pgs:ps,pc:bsum(ps,'credito'),pd:bsum(ps,'debito')}}
-function toRow(r){var n=new Date().toISOString();return {id:r.id,quarto_id:r.room||null,hospede:r.guest,telefone:r.phone||null,email:r.email||null,entrada:r.in,saida:r.out,origem:r.src,total:+r.total||0,pago:+r.paid||0,obs:r.notes||null,booking_id:r.bid||null,cancelada:!!r.cancel,status:r.status||'reservada',checkin_em:r.status&&r.status!='reservada'?(r.cin||n):null,encerrada_em:r.status=='encerrada'?(r.cend||n):null,fechamento:r.fech||null,excluida_em:null}}
-function cfgFrom(A){var m={};A.forEach(function(x){m[x.chave]=x.valor});return {pin:m.pin_definido=='sim',c:{comm:+m.comissao_booking||0,card:+m.taxa_credito||0,deb:+m.taxa_debito||0,part:+m.participacao_func||0,base:m.base_participacao=='bruta'?'bruta':m.base_participacao=='hospedagem'?'hosp':'liq',hco:m.hora_checkout||'12:00',emails:m.emails_relatorio||'',auto:m.envio_automatico=='sim'}}}
-function cfgRows(c){return [['comissao_booking',c.comm],['taxa_credito',c.card],['taxa_debito',c.deb],['participacao_func',c.part],['base_participacao',c.base=='bruta'?'bruta':c.base=='hosp'?'hospedagem':'liquida'],['hora_checkout',c.hco],['emails_relatorio',c.emails||''],['envio_automatico',c.auto?'sim':'nao']].map(function(x){return {chave:x[0],valor:String(x[1])}})}
+return {id:r.id,room:r.quarto_id,guest:r.hospede,phone:r.telefone||'',email:r.email||'',in:r.entrada,out:r.saida,src:r.origem,total:+r.total||0,paid:paid,notes:r.obs||'',bed:r.configuracao||'',bid:r.booking_id||'',cancel:r.cancelada,status:r.status,fech:r.fechamento||undefined,cin:r.checkin_em||undefined,cend:r.encerrada_em||undefined,cons:cs,pgs:ps,pc:bsum(ps,'credito'),pd:bsum(ps,'debito')}}
+function toRow(r){var n=new Date().toISOString();return {id:r.id,quarto_id:r.room||null,hospede:r.guest,telefone:r.phone||null,email:r.email||null,entrada:r.in,saida:r.out,origem:r.src,total:+r.total||0,pago:+r.paid||0,obs:r.notes||null,booking_id:r.bid||null,cancelada:!!r.cancel,status:r.status||'reservada',checkin_em:r.status&&r.status!='reservada'?(r.cin||n):null,encerrada_em:r.status=='encerrada'?(r.cend||n):null,fechamento:r.fech||null,configuracao:r.bed||null,excluida_em:null}}
+function cfgFrom(A){var m={};A.forEach(function(x){m[x.chave]=x.valor});return {pin:m.pin_definido=='sim',c:{comm:+m.comissao_booking||0,card:+m.taxa_credito||0,deb:+m.taxa_debito||0,part:+m.participacao_func||0,base:m.base_participacao=='bruta'?'bruta':m.base_participacao=='hospedagem'?'hosp':'liq',hco:m.hora_checkout||'12:00',emails:m.emails_relatorio||'',fer:m.feriados_locais||'',auto:m.envio_automatico=='sim'}}}
+function cfgRows(c){return [['comissao_booking',c.comm],['taxa_credito',c.card],['taxa_debito',c.deb],['participacao_func',c.part],['base_participacao',c.base=='bruta'?'bruta':c.base=='hosp'?'hospedagem':'liquida'],['hora_checkout',c.hco],['emails_relatorio',c.emails||''],['feriados_locais',c.fer||''],['envio_automatico',c.auto?'sim':'nao']].map(function(x){return {chave:x[0],valor:String(x[1])}})}
 function snap(){SNAP={res:{},desp:{},rooms:{},prod:JSON.stringify(S.prod),cfg:JSON.stringify(S.cfg)};S.res.forEach(function(r){SNAP.res[r.id]=JSON.stringify(r)});S.desp.forEach(function(d){SNAP.desp[d.id]=JSON.stringify(d)});S.rooms.forEach(function(r){SNAP.rooms[r.id]=JSON.stringify(r)})}
 async function loadAll(){var u=(await SB.auth.getUser()).data.user;if(!u)throw new Error('Sem sessão');
 var pf=await SB.from('perfis').select('*').eq('id',u.id).maybeSingle();ME=pf.data;
@@ -549,7 +564,7 @@ if(SNAP.cfg!==JSON.stringify(S.cfg))ck(await SB.from('ajustes').upsert(cfgRows(S
 snap()}
 function watch(){if(CH)return;CH=SB.channel('uai').on('postgres_changes',{event:'*',schema:'public'},function(){clearTimeout(RL);RL=setTimeout(async function(){if(SYNCING||Date.now()-LASTSYNC<2500)return;try{await loadAll();render()}catch(e){}},700)}).subscribe();
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&LOG&&!SYNCING)loadAll().then(render).catch(function(){})})}
-async function boot(){try{var s=(await SB.auth.getSession()).data.session;if(s){await loadAll();LOG=PENDING?0:1;watch()}}catch(e){}BOOT=false;render()}
+async function boot(){try{var s=(await SB.auth.getSession()).data.session;if(s){await loadAll();LOG=PENDING?0:1;watch();if(LOG&&bioOn())LOCK=true}}catch(e){}BOOT=false;render()}
 async function doLogin(){var e=$('#lg_e').value.trim(),p=$('#lg_s').value,m=$('#lg_m');if(!e||!p){m.style.color='#c0392b';m.textContent='Informe e-mail e senha.';return}m.style.color='';m.textContent='Entrando...';
 var r=await SB.auth.signInWithPassword({email:e,password:p});
 if(r.error){m.style.color='#c0392b';m.textContent=/confirm/i.test(r.error.message)?'Confirme seu e-mail pelo link que enviamos.':/invalid/i.test(r.error.message)?'E-mail ou senha incorretos.':r.error.message;return}
@@ -633,7 +648,7 @@ ac=st=='reservada'?'<button class="btn" onclick="stSet(\''+id+'\',\'hospedado\')
 fe=r.fech?'<div class="card"><b>Estadia encerrada</b><div class="mut">Líquido '+brl(r.fech.l)+'. Participação dos funcionários: '+brl(r.fech.p)+'.</div></div>':'',
 ad='<div class="g2" style="margin-top:8px"><select id="c_p" onchange="cSel()">'+S.prod.map(function(p,i){return '<option value="'+i+'">'+esc(p.n)+' ('+brl(p.v)+')</option>'}).join('')+'<option value="x">Outro item (extra)</option></select><input id="c_q" type="number" min="1" value="1" inputmode="numeric"></div><div id="c_x" class="g2" style="display:none;margin-top:8px"><input id="c_n" placeholder="Descrição (ex.: lavanderia)"><input id="c_v" type="number" inputmode="decimal" step="0.01" placeholder="Valor unitário (R$)"></div><button class="btn sec" style="margin-top:8px;width:100%" onclick="addC(\''+id+'\')">Lançar item</button>',
 pay='<div class="g2" style="margin-top:8px"><input id="p_v" type="number" inputmode="decimal" min="0" step="0.01" placeholder="Valor (R$)"><select id="p_f">'+FP+'</select></div><button class="btn sec" style="margin-top:8px;width:100%" onclick="addPg(\''+id+'\')">Registrar pagamento</button>';
-$('#sheet').innerHTML='<div onclick="editData(\''+id+'\')" style="cursor:pointer"><h2 style="margin-bottom:2px">'+esc(r.guest)+'</h2><div class="mut">'+esc(room(r.room).name)+', '+br(r.in)+' a '+br(r.out)+' ('+SRC[r.src]+') '+chip(r)+'</div><div class="mut" style="font-size:12.5px">Toque aqui para editar os dados da reserva</div></div><div class="seg" style="margin:12px 0">'+seg+'</div>'+
+$('#sheet').innerHTML='<div onclick="editData(\''+id+'\')" style="cursor:pointer"><h2 style="margin-bottom:2px">'+esc(r.guest)+'</h2><div class="mut">'+esc(room(r.room).name)+', '+br(r.in)+' a '+br(r.out)+' ('+SRC[r.src]+') '+chip(r)+'</div><div class="mut" style="font-size:12.5px">Toque aqui para editar os dados da reserva</div>'+NOTE(r)+'</div><div class="seg" style="margin:12px 0">'+seg+'</div>'+
 '<div class="card"><div class="row" style="cursor:pointer" onclick="editData(\''+id+'\')"><span>Hospedagem</span><b>'+brl(r.total)+'</b></div><div class="row"><span>Frigobar e extras</span><b>'+brl(ct(r))+'</b></div><div class="row"><span>Já pago</span><b>'+brl(r.paid)+'</b></div><div class="row" style="font-size:17px"><span>A receber</span><b>'+brl(due(r))+'</b></div></div>'+
 '<b>Frigobar e extras</b><div style="margin:4px 0">'+cs+'</div>'+ad+'<b style="display:block;margin-top:14px">Pagamentos</b><div style="margin:4px 0">'+ps+'</div>'+pay+fe+
 '<div class="acts">'+ac+'<button class="btn sec" onclick="editData(\''+id+'\')">Editar dados</button><button class="btn sec" onclick="closeM()">Fechar</button><button class="btn del" style="flex-basis:100%" onclick="askDel(\''+id+'\')">Excluir reserva</button></div>';
@@ -656,6 +671,63 @@ window.addEventListener('popstate',function(){if(!GUARD)return;
 if(onBack()){EXIT=0;history.pushState({uai:'g'},'');return}
 if(EXIT){GUARD=false;history.back();return}
 EXIT=1;toast('Toque em voltar de novo para sair.');setTimeout(function(){EXIT=0},2200);history.pushState({uai:'g'},'')});
+
+var BEDS=['Casal','Duplo (solteiros)','Triplo','Quádruplo'],HC={},SNZ={},POPUP=null,PT=null;
+function pascoa(y){var a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),dia=(h+l-7*m+114)%31+1;return y+'-'+p2(mo)+'-'+p2(dia)}
+function feriados(y){var k=y+'|'+(S.cfg.fer||'');if(HC[k])return HC[k];var m={},P=pascoa(y);
+[['01-01','Confraternização Universal'],['04-21','Tiradentes'],['05-01','Dia do Trabalho'],['09-07','Independência'],['10-12','Nossa Senhora Aparecida'],['11-02','Finados'],['11-15','Proclamação da República'],['11-20','Consciência Negra'],['12-25','Natal']].forEach(function(x){m[y+'-'+x[0]]=x[1]});
+m[add(P,-48)]='Carnaval';m[add(P,-47)]='Carnaval';m[add(P,-2)]='Sexta-feira Santa';m[add(P,60)]='Corpus Christi';
+String(S.cfg.fer||'').split('\n').forEach(function(l){var q=l.trim().match(/^(\d{1,2})\/(\d{1,2})(?:\/(\d{4}))?\s+(.+)$/);if(q&&(!q[3]||q[3]==y))m[y+'-'+p2(q[2])+'-'+p2(q[1])]=q[4]});
+return HC[k]=m}
+function fer(d){return feriados(+d.slice(0,4))[d]||''}
+function dcls(d){if(fer(d))return 'hol';var w=new Date(d+'T12:00:00').getDay();return w==0||w==6?'we':''}
+function dname(d){return fer(d)||['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'][new Date(d+'T12:00:00').getDay()]}
+function ferCard(){return '<div class="card"><b>Feriados locais</b><p class="mut">Um por linha: dia/mês e nome (ex.: 20/01 São Sebastião). Use dia/mês/ano para uma data única. Os feriados nacionais já aparecem no calendário.</p><textarea rows="4" onchange="S.cfg.fer=this.value;save();render()" placeholder="20/01 São Sebastião">'+esc(S.cfg.fer||'')+'</textarea></div>'}
+var _fc9=finCfg;finCfg=function(){return _fc9()+ferCard()};
+function rc(r){var w=waLink(r.phone);return '<div class="card"><div class="row"><div onclick="edit(\''+r.id+'\')" style="flex:1;cursor:pointer"><b>'+esc(r.guest)+'</b><div class="mut">'+esc(room(r.room).name)+(r.bed?' ('+esc(r.bed)+')':'')+', '+br(r.in)+' a '+br(r.out)+' ('+nights(r.in,r.out)+' noites)</div><div class="src '+r.src+'">'+SRC[r.src]+'</div></div><div style="text-align:right"><b>'+brl((+r.total||0)+ct(r))+'</b><br>'+chip(r)+'</div></div>'+(r.notes?'<div style="margin-top:6px;font-size:13.5px;white-space:pre-wrap;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">'+esc(r.notes)+'</div>':'')+(r.phone?'<div class="mut" style="margin-top:6px">'+esc(r.phone)+(w?' · <a class="wa" href="'+w+'" target="_blank" rel="noopener">Abrir WhatsApp</a>':'')+'</div>':'')+'</div>'}
+function unassigned(){return S.res.filter(function(r){return !r.cancel&&!r.room&&(r.status||'reservada')=='reservada'&&!SNZ[r.id]})}
+function popNew(){var m=$('#modal');if(!LOG||window.LOCK||(m&&m.classList.contains('show')))return;var u=unassigned();if(!u.length)return;var r=u[0];POPUP=r.id;
+var rows=S.rooms.map(function(q){var ok=!S.res.some(function(x){return !x.cancel&&x.room==q.id&&x.in<r.out&&r.in<x.out});return '<button class="rmb'+(ok?'':' off')+'" '+(ok?'onclick="assignRoom(\''+r.id+'\','+q.id+')"':'disabled')+'><b>'+esc(q.name)+'</b><span>'+esc(q.type||'')+(q.cap?', até '+q.cap:'')+'</span><span>'+(ok?brl(q.price)+' por noite':'Ocupado nessas datas')+'</span></button>'}).join('');
+$('#sheet').innerHTML='<div class="np-head"><span class="np-dot"></span>Nova reserva do '+SRC[r.src]+(u.length>1?' ('+u.length+' aguardando)':'')+'</div><h2 style="margin:6px 0 2px">'+esc(r.guest)+'</h2><div class="mut">'+br(r.in)+' a '+br(r.out)+' ('+nights(r.in,r.out)+' noites)'+(r.total?', '+brl(r.total):'')+'</div>'+(r.phone?'<div class="mut">'+esc(r.phone)+'</div>':'')+(r.bid?'<div class="mut">Nº '+esc(r.bid)+'</div>':'')+(r.bed?'<div class="mut">Configuração: '+esc(r.bed)+'</div>':'')+'<p style="margin:14px 0 6px"><b>Escolha o quarto</b></p><div class="rmgrid">'+rows+'</div><div class="acts"><button class="btn sec" onclick="snoozeNew(\''+r.id+'\')">Escolher depois</button><button class="btn sec" onclick="editData(\''+r.id+'\')">Ver dados</button></div>';
+$('#modal').classList.add('show');try{navigator.vibrate&&navigator.vibrate([120,60,120])}catch(e){}}
+function assignRoom(id,q){var r=fr(id);if(!r)return;if(S.res.some(function(x){return x.id!=id&&!x.cancel&&x.room==q&&x.in<r.out&&r.in<x.out})){toast('Esse quarto já está ocupado nessas datas.');return}
+r.room=q;POPUP=null;save();closeM();RS=r.in<=today()?'hoje':'fut';RF='todos';FF='todas';setTab('res');toast('Reserva de '+r.guest.split(' ')[0]+' no '+room(q).name+'.')}
+function snoozeNew(id){SNZ[id]=1;POPUP=null;closeM()}
+var _cm2=closeM;closeM=function(){if(POPUP){SNZ[POPUP]=1;POPUP=null}var x=_cm2();setTimeout(popNew,400);return x};
+var _rn=render;render=function(){_rn();clearTimeout(PT);PT=setTimeout(popNew,350)};
+
+var LOCK=false,HID=0;
+function NOTE(r){return (r.bed?'<div class="mut" style="margin-top:4px">Configuração: <b>'+esc(r.bed)+'</b></div>':'')+(r.notes?'<div class="card" style="margin:10px 0 0;padding:10px"><div class="mut" style="font-size:12.5px;margin-bottom:2px">Observações</div><div style="white-space:pre-wrap">'+esc(r.notes)+'</div></div>':'')}
+var PDFJS_URL='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',PDFW='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+function loadPdfJs(){return new Promise(function(ok,no){if(window.pdfjsLib)return ok();var s=document.createElement('script');s.src=PDFJS_URL;s.onload=function(){try{pdfjsLib.GlobalWorkerOptions.workerSrc=URL.createObjectURL(new Blob(['importScripts("'+PDFW+'");'],{type:'text/javascript'}))}catch(e){}ok()};s.onerror=function(){no(new Error('Não foi possível carregar o leitor de PDF. Verifique a internet.'))};document.head.appendChild(s)})}
+async function readPdf(inp){var f=inp.files&&inp.files[0],m=$('#pdf_m');if(!f)return;m.style.color='';m.textContent='Lendo o arquivo...';
+try{await loadPdfJs();var doc=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise,t='';
+for(var i=1;i<=doc.numPages;i++){var pg=await doc.getPage(i),c=await pg.getTextContent();c.items.forEach(function(x){t+=x.str+(x.hasEOL?'\n':' ')});t+='\n'}
+if(t.replace(/\s/g,'').length<20){m.style.color='#c0392b';m.textContent='Não encontrei texto neste PDF (pode ser uma imagem escaneada). Preencha manualmente.';return}
+var p=parseBk(t),got=[];function set(id,v,n){if(v){$(id).value=v;got.push(n)}}
+set('#f_guest',p.guest,'nome');set('#f_phone',p.phone,'telefone');set('#f_in',p.in,'entrada');set('#f_out',p.out,'saída');set('#f_bid',p.id,'nº da reserva');
+if(p.total){$('#f_total').value=p.total;got.push('valor total')}
+if(/booking/i.test(t)){$('#f_src').value='booking';got.push('origem')}
+calcRest();m.style.color=got.length?'var(--ok)':'#c0392b';
+m.textContent=got.length?'Carregado: '+got.join(', ')+'. Confira antes de salvar.':'Li o PDF, mas não reconheci os dados da reserva. Preencha manualmente.';
+var d=$('#pdf_t');if(d)d.textContent=t.slice(0,3000)}catch(e){m.style.color='#c0392b';m.textContent='Erro ao ler o PDF: '+(e.message||e)}
+inp.value=''}
+function bioOn(){try{return !!localStorage.getItem('uai-bio')}catch(e){return false}}
+function b64(b){return btoa(String.fromCharCode.apply(null,new Uint8Array(b)))}
+function unb64(s){return Uint8Array.from(atob(s),function(c){return c.charCodeAt(0)})}
+async function bioReg(){var m=$('#bio_m');try{if(!window.PublicKeyCredential)throw new Error('Este aparelho ou navegador não oferece digital para sites.');
+var c=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:'Pousada Uai',id:location.hostname},user:{id:crypto.getRandomValues(new Uint8Array(16)),name:(ME&&ME.email)||'usuario',displayName:(ME&&ME.nome)||'Usuário'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required'},timeout:60000,attestation:'none'}});
+localStorage.setItem('uai-bio',b64(c.rawId));render();toast('Digital ativada neste aparelho.')}catch(e){if(m){m.style.color='#c0392b';m.textContent='Não foi possível ativar: '+(e.message||e)}}}
+async function bioVerify(){try{await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rpId:location.hostname,allowCredentials:[{type:'public-key',id:unb64(localStorage.getItem('uai-bio')),transports:['internal']}],userVerification:'required',timeout:60000}});return true}catch(e){return false}}
+function bioOff(){try{localStorage.removeItem('uai-bio')}catch(e){}render();toast('Digital desativada neste aparelho.')}
+function bioCard(){var on=bioOn();return '<div class="card"><b>Digital (biometria)</b><p class="mut">Desbloqueia o app ao abrir e libera Financeiro e Ajustes sem digitar a senha. Vale só para este aparelho e depende do bloqueio de tela do celular.</p><div class="err" id="bio_m"></div><div class="acts">'+(on?'<button class="btn sec" onclick="bioOff()">Desativar neste aparelho</button>':'<button class="btn" onclick="bioReg()">Ativar digital neste aparelho</button>')+'</div></div>'}
+var _fc10=finCfg;finCfg=function(){return bioCard()+_fc10()};
+var _lv2=lockView;lockView=function(){_lv2();if(S.pin&&bioOn()){var a=$('#main .acts');if(a)a.insertAdjacentHTML('beforeend','<button class="btn sec" onclick="pinBio()">Usar a digital</button>')}};
+async function pinBio(){if(await bioVerify()){UNL=Date.now()+6e5;render()}else{var e=$('#pne');if(e)e.textContent='Não foi possível confirmar a digital.'}}
+function lockApp(){$('#tabs').innerHTML='';$('header').style.display='none';$('#main').innerHTML='<div class="lg-hero" style="background-image:url('+IMG.strip+')"></div><div class="lg-logo"><img src="'+IMG.logo+'" alt="Pousada Uai"><p>Aqui minha família recebe a sua!</p></div><div class="card"><h2 style="margin:0 0 4px;font-size:28px">App bloqueado</h2><p class="mut">Use sua digital para continuar.</p><div class="err" id="lk_m"></div><div class="acts"><button class="btn" onclick="unlockApp()">Desbloquear com a digital</button></div><div class="acts"><button class="btn sec" onclick="LOCK=false;doLogout()">Sair da conta</button></div></div>'}
+async function unlockApp(){if(await bioVerify()){LOCK=false;render()}else{var e=$('#lk_m');if(e)e.textContent='Não foi possível confirmar a digital. Tente de novo.'}}
+var _rk=render;render=function(){if(LOCK&&LOG){lockApp();return}_rk()};
+document.addEventListener('visibilitychange',function(){if(document.hidden){HID=Date.now()}else if(bioOn()&&LOG&&!LOCK&&HID&&Date.now()-HID>120000){LOCK=true;render()}});
 
 initV2();
 render();
