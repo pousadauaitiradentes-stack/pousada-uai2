@@ -451,7 +451,7 @@ function out(){if(!s||s.className.indexOf('out')>-1)return;s.className+=' out';s
 if(s){s.onclick=out;setTimeout(out,2800)}
 })();
 function loginView(){$('#tabs').innerHTML='';
-$('#main').innerHTML='<div class="lg-hero" style="background-image:url('+IMG.strip+')"></div><div class="lg-logo"><img src="'+IMG.logo+'" alt="Pousada Uai"><p>Aqui minha família recebe a sua!</p></div><div class="card"><h2 style="margin:0 0 4px;font-size:28px">'+(REG?'Criar acesso':'Entrar')+'</h2><p class="mut" style="margin-top:0">'+(REG?'O administrador precisa liberar seu acesso antes do primeiro login.':'Use seu e-mail e senha.')+'</p>'+(REG?'<label>Nome</label><input id="lg_n" autocomplete="name">':'')+'<label>E-mail</label><input id="lg_e" type="email" placeholder="seu-email@gmail.com"><label>Senha</label><input id="lg_s" type="password">'+(MSG?'<p style="color:var(--ok)">'+MSG+'</p>':'')+'<div class="acts"><button class="btn" onclick="'+(REG?'REG=0;MSG=\'Conta criada. Aguarde a liberação do administrador.\'':'MSG=\'\';LOG=1')+';render()">'+(REG?'Criar conta':'Entrar')+'</button></div><div class="acts"><button class="btn sec" onclick="REG=1-REG;MSG=\'\';render()">'+(REG?'Já tenho conta':'Primeiro acesso')+'</button></div></div><p class="lg-foot">Travessa do Chafariz, 73, centro<br>(32) 3355-2446 e (32) 9 9936-5388</p>'}
+$('#main').innerHTML='<div class="lg-hero" style="background-image:url('+IMG.strip+')"></div><div class="lg-logo"><img src="'+IMG.logo+'" alt="Pousada Uai"><p>Aqui minha família recebe a sua!</p></div><div class="card"><h2 style="margin:0 0 4px;font-size:28px">'+(REG?'Criar acesso':'Entrar')+'</h2><p class="mut" style="margin-top:0">'+(REG?'O administrador precisa liberar seu acesso antes do primeiro login.':'Use seu e-mail e senha.')+'</p>'+(REG?'<label>Nome</label><input id="lg_n" autocomplete="name">':'')+'<label>E-mail</label><input id="lg_e" type="email" placeholder="seu-email@gmail.com"><label>Senha</label><input id="lg_s" type="password">'+(MSG?'<p style="color:var(--ok)">'+MSG+'</p>':'')+'<div class="acts"><button class="btn" onclick="'+(REG?'REG=0;MSG=\'Conta criada. Aguarde a liberação do administrador.\'':'MSG=\'\';LOG=1')+';render()">'+(REG?'Criar conta':'Entrar')+'</button></div><div class="acts"><button class="btn sec" onclick="REG=1-REG;MSG=\'\';render()">'+(REG?'Já tenho conta':'Primeiro acesso')+'</button></div></div><p class="lg-foot">Travessa do Chafariz, 73, centro<br>(32) 3355-2446 e (32) 9 9936-5388<br>'+APP_VER+'</p>'}
 
 var FN={pix:'Pix',dinheiro:'Dinheiro',credito:'Cartão de crédito',debito:'Cartão de débito',booking:'Repasse do Booking',ni:'Sem forma informada'};
 var FK=['pix','dinheiro','credito','debito','booking','ni'];
@@ -580,7 +580,7 @@ function loginView(){$('#tabs').innerHTML='';var b;
 if(BOOT)b='<div class="card"><p class="mut" style="margin:0">Carregando...</p></div>';
 else if(PENDING)b='<div class="card"><h2 style="margin:0 0 4px;font-size:28px">Aguardando liberação</h2><p class="mut">Sua conta foi criada. O administrador precisa liberar seu acesso. Toque em Atualizar depois que ele liberar.</p><div class="acts"><button class="btn" onclick="recheck()">Atualizar</button><button class="btn sec" onclick="doLogout()">Sair</button></div></div>';
 else b='<div class="card"><h2 style="margin:0 0 4px;font-size:28px">'+(REG?'Criar acesso':'Entrar')+'</h2><p class="mut" style="margin-top:0">'+(REG?'O administrador precisa liberar seu acesso antes do primeiro login.':'Use seu e-mail e senha.')+'</p>'+(REG?'<label>Nome</label><input id="lg_n" autocomplete="name">':'')+'<label>E-mail</label><input id="lg_e" type="email" autocomplete="username" placeholder="seu-email@gmail.com"><label>Senha</label><input id="lg_s" type="password" autocomplete="'+(REG?'new-password':'current-password')+'"><p id="lg_m" style="min-height:20px;margin:8px 0 0;'+(MSG?'color:var(--ok)':'')+'">'+(MSG||'')+'</p><div class="acts"><button class="btn" onclick="'+(REG?'doSignup()':'doLogin()')+'">'+(REG?'Criar conta':'Entrar')+'</button></div><div class="acts"><button class="btn sec" onclick="REG=1-REG;MSG=\'\';render()">'+(REG?'Já tenho conta':'Primeiro acesso')+'</button></div></div>';
-$('#main').innerHTML='<div class="lg-hero" style="background-image:url('+IMG.strip+')"></div><div class="lg-logo"><img src="'+IMG.logo+'" alt="Pousada Uai"><p>Aqui minha família recebe a sua!</p></div>'+b+'<p class="lg-foot">Travessa do Chafariz, 73, centro<br>(32) 3355-2446 e (32) 9 9936-5388</p>'}
+$('#main').innerHTML='<div class="lg-hero" style="background-image:url('+IMG.strip+')"></div><div class="lg-logo"><img src="'+IMG.logo+'" alt="Pousada Uai"><p>Aqui minha família recebe a sua!</p></div>'+b+'<p class="lg-foot">Travessa do Chafariz, 73, centro<br>(32) 3355-2446 e (32) 9 9936-5388<br>'+APP_VER+'</p>'}
 async function setPin(){var p=$('#pn1').value,c=$('#pn2').value,e=$('#pne');if(p.length<4){e.textContent='Use no mínimo 4 caracteres.';return}if(p!=c){e.textContent='As senhas não são iguais.';return}
 var r=await SB.rpc('definir_pin',{novo:p});if(r.error){e.textContent=r.error.message;return}await SB.from('ajustes').upsert({chave:'pin_definido',valor:'sim'});S.pin=true;UNL=Date.now()+6e5;render()}
 async function tryPin(){var r=await SB.rpc('verificar_pin',{tentativa:$('#pn1').value});if(r.data===true){UNL=Date.now()+6e5;render()}else{$('#pne').textContent='Senha incorreta.'}}
@@ -730,21 +730,31 @@ async function unlockApp(){if(await bioVerify()){LOCK=false;render()}else{var e=
 var _rk=render;render=function(){if(LOCK&&LOG){lockApp();return}_rk()};
 document.addEventListener('visibilitychange',function(){if(document.hidden){HID=Date.now()}else if(bioOn()&&LOG&&!LOCK&&HID&&Date.now()-HID>120000){LOCK=true;render()}});
 
-function fmtPhone(s){var d=String(s).replace(/\D/g,'');if(d.indexOf('55')==0&&d.length>=12&&d.length<=13){var dd=d.slice(2,4),n=d.slice(4);return '('+dd+') '+(n.length==9?n.slice(0,5)+'-'+n.slice(5):n.slice(0,4)+'-'+n.slice(4))}return String(s).trim()}
-function parseReserva(t){var T=String(t).replace(/\r/g,''),o={},x,DRE=/(\d{1,2})\s*(?:de\s+)?([A-Za-zçÇ]{3,})\.?\s*(?:de\s+)?(\d{4})/g,ds=[];
-while((x=DRE.exec(T))){var g=x[2].toLowerCase(),mo=MES[g.slice(0,3)]||(g.indexOf('de')==0?MES[g.slice(2,5)]:0);if(mo)ds.push({d:x[3]+'-'+p2(mo)+'-'+p2(x[1]),i:x.index})}
+function fmtPhone(s){var d=String(s).replace(/\D/g,'');if(!/^\s*\+/.test(s)&&(d.length==10||d.length==11)&&d.indexOf('55')!=0)return '('+d.slice(0,2)+') '+(d.length==11?d.slice(2,7)+'-'+d.slice(7):d.slice(2,6)+'-'+d.slice(6));if(d.indexOf('55')==0&&d.length>=12&&d.length<=13){var dd=d.slice(2,4),n=d.slice(4);return '('+dd+') '+(n.length==9?n.slice(0,5)+'-'+n.slice(5):n.slice(0,4)+'-'+n.slice(4))}return String(s).trim()}
+function nomeOk(s){return !!s&&s.length>2&&s.length<80&&/^[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ'’.\- ]+$/.test(s)&&!/check|dados|reserva|h[óo]spede|quarto|noite/i.test(s)}
+function parseReserva(t){var T=String(t).normalize('NFC').replace(/[\u00a0\u2007\u202f\u200b]/g,' ').replace(/\r/g,''),o={},x,DRE=/(\d{1,2})\s*(?:de\s+)?([A-Za-zçÇ]{3,})\.?\s*(?:de\s+)?(\d{4})/g,ds=[];
+while((x=DRE.exec(T))){var g=x[2].toLowerCase(),mo=MES[g.slice(0,3)]||(g.indexOf('de')==0?MES[g.slice(2,5)]:0);if(mo)ds.push({d:x[3]+'-'+p2(mo)+'-'+p2(x[1]),i:x.index,e:x.index+x[0].length})}
 function pick(ix,def){if(ix>=0)for(var k=0;k<ds.length;k++)if(ds[k].i>ix&&ds[k].i<ix+140)return ds[k].d;return def}
 o.in=pick(T.search(/check-?in/i),ds[0]&&ds[0].d);o.out=pick(T.search(/check-?out/i),ds[1]&&ds[1].d);
-var nn=(T.match(/(\d+)\s*noites?/i)||[])[1];if(o.in&&(!o.out||o.out<=o.in)&&nn)o.out=add(o.in,+nn);
-var h=T.match(/\d+\s*noites?\s*[-–]\s*([^\n]+)/i),nm=h&&h[1].trim();
-if(!nm||/\d/.test(nm)){var l=T.match(/nome do h[óo]spede:?[ \t]*\n?[ \t]*([^\n]+)/i);nm=l&&l[1].trim()}
-if(nm&&!/\d/.test(nm)&&nm.length>2&&nm.length<70)o.guest=nm.replace(/\s+/g,' ');
+var nn=(T.match(/(\d+)\s*noites?/i)||[])[1];
+for(var q=0;q<ds.length;q++){var hm=T.slice(ds[q].e,ds[q].e+30).match(/^\s*[-–—]\s*(\d+)\s*noites?/i);if(hm){o.in=ds[q].d;o.out=add(o.in,+hm[1]);break}}
+if(o.in&&(!o.out||o.out<=o.in)&&nn)o.out=add(o.in,+nn);
+var L=T.split('\n').map(function(s){return s.trim()}).filter(Boolean),C=[],h=T.match(/\d+\s*noites?\s*[-–—]\s*([^\n]+)/i);
+if(h)C.push(h[1].trim());
+var il=-1;L.forEach(function(s,i){if(il<0&&/nome do h.{1,3}spede/i.test(s))il=i});
+if(il>=0){var m1=L[il].match(/nome do h.{1,3}spede:?\s*(.+)$/i),ws=m1?[m1[1]]:[];for(var k=il+1;k<L.length&&ws.length<6;k++){var s=L[k];if(/^[a-z]{2}$/.test(s)||/[@\d]/.test(s)||/^(check|dados|idioma|n[úu]mero|total|valor|recebida)/i.test(s)||!/^[A-Za-zÀ-ÿ'’.\-]+(?: [A-Za-zÀ-ÿ'’.\-]+)*$/.test(s))break;ws.push(s)}C.push(ws.join(' '))}
+var flat=T.replace(/\s+/g,' '),fm=flat.match(/nome do h.{1,3}spede:? ((?:[A-Za-zÀ-ÿ'’.\-]+ ){1,6}?)(?:br\b|[\w.+-]+@)/i);if(fm)C.push(fm[1].trim());
+var hm2=flat.match(/\d+ noites? [-–—] ((?:[A-Za-zÀ-ÿ'’.\-]+ ){1,6}?)(?:Dados|Check|Nome|Pousada|Quarto|Data)/i);if(hm2)C.push(hm2[1].trim());
+var ie=-1;L.forEach(function(s,i){if(ie<0&&/@guest\.booking\.com/i.test(s))ie=i});
+if(ie>0)for(var j=ie-1;j>=Math.max(0,ie-3);j--){if(/^[a-z]{2}$/.test(L[j]))continue;C.push(L[j]);break}
+var best='';C.forEach(function(s){s=s.replace(/\s+/g,' ').trim();if(nomeOk(s)&&(s.split(' ').length>best.split(' ').length||!best))best=s});if(best)o.guest=best;
 var id=T.match(/n[úu]mero da reserva:?\s*(\d{8,12})/i)||T.match(/\b(\d{10})\b/);if(id)o.id=id[1];
-var tt=T.match(/pre[çcg]o total[\s\S]{0,40}?R\$\s*([\d.]+,\d{2})/i),tv=tt&&tt[1];
-if(!tv){var cnt={},best=null,mx=0;(T.match(/R\$\s*[\d.]+,\d{2}/g)||[]).forEach(function(q){var v=q.replace(/R\$\s*/,'');cnt[v]=(cnt[v]||0)+1});
-Object.keys(cnt).forEach(function(v){var n=Number(v.replace(/\./g,'').replace(',','.'));if(cnt[v]>mx||(cnt[v]==mx&&best&&n>best.n)){mx=cnt[v];best={v:v,n:n}}});if(best&&mx>=2)tv=best.v}
+var tt=T.match(/pre.{0,3}o total[\s\S]{0,40}?R\$\s*([\d.]+,\d{2})/i)||T.match(/valor comission.{1,3}vel:?[\s\S]{0,40}?R\$\s*([\d.]+,\d{2})/i),tv=tt&&tt[1];
+if(!tv){var cnt={},bst=null,mx=0;(T.match(/R\$\s*[\d.]+,\d{2}/g)||[]).forEach(function(q){var v=q.replace(/R\$\s*/,'');cnt[v]=(cnt[v]||0)+1});
+Object.keys(cnt).forEach(function(v){var n=Number(v.replace(/\./g,'').replace(',','.'));if(cnt[v]>mx||(cnt[v]==mx&&bst&&n>bst.n)){mx=cnt[v];bst={v:v,n:n}}});if(bst&&mx>=2)tv=bst.v}
 if(tv)o.total=Number(tv.replace(/\./g,'').replace(',','.'));
-var ph=T.match(/\+\d{1,3}[ \d()-]{8,16}\d/);if(ph)o.phone=fmtPhone(ph[0]);
+var ph=T.match(/\+\s*\d{1,3}(?:[\s().-]*\d){9,11}/);if(!ph&&ie>=0){var after=L.slice(ie+1,ie+4).join(' ').match(/\(?\b\d{2}\)?[\s.-]?9?\d{4}[\s.-]?\d{4}\b/);if(after)ph=after}
+if(ph)o.phone=fmtPhone(ph[0]);
 var em=T.match(/[\w.+-]+@guest\.booking\.com/i);if(em)o.email=em[0];
 var rt=T.match(/Quarto\s+([A-Za-zÀ-ÿ ]{3,30}?)\s+R\$/);if(rt)o.roomType=rt[1].trim();
 if(/guest\.booking\.com|n[úu]mero da reserva|comiss[ãa]o estimada|valor comission/i.test(T))o.src='booking';
@@ -754,6 +764,7 @@ if(ad)n.push(ad[1]+(ad[1]=='1'?' adulto':' adultos')+(cr?' e '+cr[1]+(cr[1]=='1'
 if(/(pequeno[- ]almo[çc]o|caf[ée] da manh[ãa])[\s\S]{0,40}?inclu[ií]d/i.test(T))n.push('Café da manhã incluído');
 if(rc)n.push('Reserva recebida em '+rc.slice(8)+'/'+rc.slice(5,7)+'/'+rc.slice(0,4));
 if(n.length)o.notes=n.join('\n');return o}
+var APP_VER='Versão 8';
 var TESS_URL='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
 function loadTess(){return new Promise(function(ok,no){if(window.Tesseract)return ok();var s=document.createElement('script');s.src=TESS_URL;s.onload=ok;s.onerror=function(){no(new Error('Não foi possível carregar o leitor de imagens. Verifique a internet.'))};document.head.appendChild(s)})}
 async function ocr(src,m){await loadTess();m.textContent='Preparando a leitura da imagem (na primeira vez baixa o idioma e demora mais)...';
@@ -761,18 +772,27 @@ var w=await Tesseract.createWorker('por',1,{logger:function(x){if(x.status=='rec
 try{var r=await w.recognize(src);return r.data.text}finally{await w.terminate()}}
 function imgCanvas(f){return new Promise(function(ok,no){var im=new Image(),u=URL.createObjectURL(f);im.onload=function(){var k=Math.min(1,2200/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c)};im.onerror=function(){no(new Error('Não foi possível abrir a imagem. Use JPG, PNG ou PDF.'))};im.src=u})}
 async function readFile(inp){var f=inp.files&&inp.files[0],m=$('#pdf_m');if(!f)return;m.style.color='';m.textContent='Lendo o arquivo...';var img=false;
-try{var t='';
-if(/pdf/i.test(f.type)||/\.pdf$/i.test(f.name)){await loadPdfJs();var doc=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;
-for(var i=1;i<=doc.numPages;i++){var pg=await doc.getPage(i),c=await pg.getTextContent();c.items.forEach(function(x){t+=x.str+'\n'});t+='\n'}
-if(t.replace(/\s/g,'').length<20){img=true;var p1=await doc.getPage(1),vp=p1.getViewport({scale:2}),cv=document.createElement('canvas');cv.width=vp.width;cv.height=vp.height;await p1.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;t=await ocr(cv,m)}}
+try{var t;
+if(/pdf/i.test(f.type)||/\.pdf$/i.test(f.name)){await loadPdfJs();var doc=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise,A='',B='';
+for(var i=1;i<=doc.numPages;i++){var pg=await doc.getPage(i),c=await pg.getTextContent(),r=pageText(c);A+=r.A+'\n';B+=r.B+'\n'}
+t={A:A,B:B};
+if((A+B).replace(/\s/g,'').length<20){img=true;var p1=await doc.getPage(1),vp=p1.getViewport({scale:2}),cv=document.createElement('canvas');cv.width=vp.width;cv.height=vp.height;await p1.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;t=await ocr(cv,m)}}
 else{img=true;t=await ocr(await imgCanvas(f),m)}
 fillFromText(t,m,img)}catch(e){m.style.color='#c0392b';m.textContent='Não foi possível ler o arquivo: '+(e.message||e)}
 inp.value=''}
-function fillFromText(t,m,img){var p=parseReserva(t),got=[],miss=[],T=String(t).trim();
-var d=$('#pdf_t');if(d)d.textContent=T.slice(0,3000);
-if(T.replace(/\s/g,'').length<20){m.style.color='#c0392b';m.textContent='Não encontrei texto legível. Tente uma imagem mais nítida ou preencha manualmente.';return}
+function pageText(c){var it=c.items.filter(function(x){return typeof x.str=='string'}),rows=[];
+it.forEach(function(x){if(!x.str.trim())return;var y=x.transform[5],r=rows.filter(function(q){return Math.abs(q.y-y)<3})[0];if(!r){r={y:y,a:[]};rows.push(r)}r.a.push({x:x.transform[4],s:x.str})});
+rows.sort(function(a,b){return b.y-a.y});
+return {A:it.map(function(x){return x.str}).join('\n'),B:rows.map(function(r){return r.a.sort(function(p,q){return p.x-q.x}).map(function(o){return o.s}).join(' ')}).join('\n')}}
+var LASTTXT='';
+function cpTxt(){var ta=document.createElement('textarea');ta.value=LASTTXT;document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(e){}try{navigator.clipboard.writeText(LASTTXT)}catch(e){}ta.remove();toast('Texto copiado.')}
+function fillFromText(t,m,img){var texts=typeof t=='string'?[t]:[t.A,t.B],T=texts[0].trim(),p={};
+texts.forEach(function(s){var r=parseReserva(s);for(var k in r){if(p[k]===undefined||p[k]==='')p[k]=r[k]}});
+LASTTXT=texts.join('\n----\n').trim();var got=[],miss=[];
+var d=$('#pdf_t');if(d)d.textContent=LASTTXT.slice(0,3000);
+if(LASTTXT.replace(/\s/g,'').length<20){m.style.color='#c0392b';m.textContent='Não encontrei texto legível. Tente uma imagem mais nítida ou preencha manualmente.';return}
 function set(id,v,n,key){if(v===undefined||v===null||v===''){if(key)miss.push(n);return}var e=$(id);if(!e)return;e.value=v;e.classList.add('filled');e.addEventListener('input',function(){e.classList.remove('filled')},{once:true});got.push(n)}
-set('#f_guest',p.guest,'nome',1);set('#f_phone',p.phone,'telefone');set('#f_email',p.email,'e-mail');set('#f_in',p.in,'entrada',1);set('#f_out',p.out,'saída',1);set('#f_total',p.total,'valor total',1);set('#f_bid',p.id,'nº da reserva',1);set('#f_src',p.src,'origem');
+set('#f_guest',p.guest,'nome',1);set('#f_phone',p.phone,'telefone',1);set('#f_email',p.email,'e-mail');set('#f_in',p.in,'entrada',1);set('#f_out',p.out,'saída',1);set('#f_total',p.total,'valor total',1);set('#f_bid',p.id,'nº da reserva',1);set('#f_src',p.src,'origem');
 if(p.notes){var n=$('#f_notes');if(n){n.value=(n.value?n.value+'\n':'')+p.notes;n.classList.add('filled');got.push('observações')}}
 var cand=null;if(p.roomType&&p.in&&p.out){cand=S.rooms.filter(function(q){return (q.type||'').toLowerCase()==p.roomType.toLowerCase()&&!S.res.some(function(x){return !x.cancel&&x.room==q.id&&x.in<p.out&&p.in<x.out})})[0];if(cand)set('#f_room',cand.id,'quarto sugerido: '+cand.name)}
 calcRest();
@@ -782,7 +802,8 @@ if(got.length&&miss.length)h+='<br><span style="color:#c0392b">Não encontrei: '
 if(p.roomType&&!cand)h+='<br>O Booking indica Quarto '+esc(p.roomType)+'. Escolha o quarto.';
 if(img)h+='<br>Leitura de imagem pode errar números: confira principalmente o telefone e o valor.';
 if(dup)h+='<br><b>Atenção:</b> a reserva Nº '+esc(p.id)+' já está cadastrada para '+esc(dup.guest)+'. <button class="btn sec" style="padding:4px 10px" onclick="stay(\''+dup.id+'\')">Abrir reserva</button>';
-m.style.color='';m.innerHTML=h}
+if(!got.length||miss.length)h+='<br><button class="btn sec" style="padding:4px 10px;margin-top:6px" onclick="cpTxt()">Copiar o texto lido</button>';
+m.style.color='';m.innerHTML=h;if((!got.length||miss.length)&&d&&d.parentNode)d.parentNode.open=true}
 
 initV2();
 render();
