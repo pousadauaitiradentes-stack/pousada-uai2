@@ -127,6 +127,7 @@ th.hol{font-weight:700}
 .rmb:not(.off):active{border-color:var(--pri)}
 .rmb.off{opacity:.45;cursor:not-allowed}
 .filled{border-color:#f9a431!important;box-shadow:0 0 0 2px rgba(249,164,49,.35)}
+.stat[role=button]:active{transform:scale(.97)}
 </style>
 </head>
 <body>
@@ -185,7 +186,7 @@ function vCal(){
   var T=today(),days=[],i;for(i=0;i<14;i++)days.push(add(start,i));
   var occ=S.rooms.filter(function(r){return resAt(r.id,T)}).length;
   var ci=arr(T,'in').length,co=arr(T,'out').length;
-  var h=banner()+'<div class="stats"><div class="stat"><b>'+occ+'/'+S.rooms.length+'</b><span>Quartos ocupados hoje</span></div><div class="stat"><b>'+ci+'</b><span>Chegadas hoje</span></div><div class="stat"><b>'+co+'</b><span>Saídas hoje</span></div></div>';
+  var h=banner()+'<div class="stats"><div class="stat"><b>'+occ+'/'+S.rooms.length+'</b><span>Quartos ocupados hoje</span></div><div class="stat" role="button" tabindex="0" style="cursor:pointer" onclick="goRes(\'ci\')" onkeydown="if(event.key==\'Enter\')goRes(\'ci\')"><b>'+ci+'</b><span>Chegadas hoje</span></div><div class="stat" role="button" tabindex="0" style="cursor:pointer" onclick="goRes(\'co\')" onkeydown="if(event.key==\'Enter\')goRes(\'co\')"><b>'+co+'</b><span>Saídas hoje</span></div></div>';
   h+='<div class="nav"><button class="btn sec" onclick="mv(-7)">‹ 7 dias</button><button class="btn sec" onclick="start=today();render()">Hoje</button><button class="btn sec" onclick="mv(7)">7 dias ›</button></div>';
   h+='<div class="wrap"><table><thead><tr><th class="rn"></th>'+days.map(function(d){return '<th class="'+(d==T?'t ':'')+dcls(d)+'" title="'+esc(dname(d))+'">'+WD[new Date(d+'T12:00:00').getDay()]+'<br><b>'+d.slice(8)+'</b></th>'}).join('')+'</tr></thead><tbody>';
   S.rooms.forEach(function(r){
@@ -764,7 +765,7 @@ if(ad)n.push(ad[1]+(ad[1]=='1'?' adulto':' adultos')+(cr?' e '+cr[1]+(cr[1]=='1'
 if(/(pequeno[- ]almo[çc]o|caf[ée] da manh[ãa])[\s\S]{0,40}?inclu[ií]d/i.test(T))n.push('Café da manhã incluído');
 if(rc)n.push('Reserva recebida em '+rc.slice(8)+'/'+rc.slice(5,7)+'/'+rc.slice(0,4));
 if(n.length)o.notes=n.join('\n');return o}
-var APP_VER='Versão 10';
+var APP_VER='Versão 11';
 var TESS_URL='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
 function loadTess(){return new Promise(function(ok,no){if(window.Tesseract)return ok();var s=document.createElement('script');s.src=TESS_URL;s.onload=ok;s.onerror=function(){no(new Error('Não foi possível carregar o leitor de imagens. Verifique a internet.'))};document.head.appendChild(s)})}
 async function ocr(src,m){await loadTess();m.textContent='Preparando a leitura da imagem (na primeira vez baixa o idioma e demora mais)...';
@@ -950,6 +951,8 @@ save();closeM();render();toast(sel.length+' despesa'+(sel.length>1?'s':'')+' reg
 ['impDesp'].forEach(function(n){var o=window[n];window[n]=function(){var a=[].slice.call(arguments);if(!NAVBACK){var i=-1;for(var k=0;k<VS.length;k++){if(VS[k].n==n&&VS[k].a.length==a.length&&VS[k].a.every(function(x,j){return x===a[j]}))i=k}if(i>=0)VS.length=i;VS.push({n:n,a:a})}return o.apply(this,a)}});
 APP_VER='Versão 10';
 
+function goRes(f){RS='hoje';RF=f;setTab('res')}
+APP_VER='Versão 11';
 initV2();
 render();
 </script>
