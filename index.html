@@ -687,7 +687,7 @@ if(onBack()){EXIT=0;history.pushState({uai:'g'},'');return}
 if(EXIT){GUARD=false;history.back();return}
 EXIT=1;toast('Toque em voltar de novo para sair.');setTimeout(function(){EXIT=0},2200);history.pushState({uai:'g'},'')});
 
-var BEDS=['Casal','Duplo (solteiros)','Triplo','Quádruplo'],HC={},SNZ={},POPUP=null,PT=null;
+var BEDS=['Casal','Triplo','Quádruplo'],HC={},SNZ={},POPUP=null,PT=null;
 function pascoa(y){var a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),dia=(h+l-7*m+114)%31+1;return y+'-'+p2(mo)+'-'+p2(dia)}
 function feriados(y){var k=y+'|'+(S.cfg.fer||'');if(HC[k])return HC[k];var m={},P=pascoa(y);
 [['01-01','Confraternização Universal'],['04-21','Tiradentes'],['05-01','Dia do Trabalho'],['09-07','Independência'],['10-12','Nossa Senhora Aparecida'],['11-02','Finados'],['11-15','Proclamação da República'],['11-20','Consciência Negra'],['12-25','Natal']].forEach(function(x){m[y+'-'+x[0]]=x[1]});
@@ -1189,7 +1189,33 @@ var _vc9=vCli;vCli=function(){return ROLE!='admin'&&!secPode('ver_clientes')?sec
 function idleChk(){if(LOG&&ROLE!='admin'&&Date.now()-IDLE>30*60000){doLogout().then(function(){MSG='Sessão encerrada após 30 minutos sem uso. Entre de novo.';render()})}}
 setInterval(idleChk,60000);document.addEventListener('visibilitychange',function(){if(!document.hidden)idleChk()});
 APP_VER='Versão 15';
-
+/* ===== Links individuais com valor combinado ===== */
+S.lnk=S.lnk||[];
+var _la10=loadAll;loadAll=async function(){var r=await _la10.apply(this,arguments);try{if(!PENDING&&ME&&(ROLE=='admin'||ME.ver_reservas))S.lnk=await pg('pre_links').catch(function(){return []});else S.lnk=[]}catch(e){}return r};
+function lkUrl(l){return location.origin+location.pathname.replace(/[^/]*$/,'')+'reservar.html?c='+encodeURIComponent(l.codigo)}
+function lkHora(d){try{return new Date(d).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}catch(e){return ''}}
+function lkSt(l){return l.usado_em?['Preenchido','var(--ok)']:(new Date(l.expira_em)<new Date()?['Vencido','var(--mut)']:['Aguardando até '+lkHora(l.expira_em),'#b8730a'])}
+function lkSheet(){var L=(S.lnk||[]).slice().sort(function(a,b){return String(b.criado_em).localeCompare(String(a.criado_em))}).slice(0,12);
+$('#sheet').innerHTML='<h2>🔗 Link para um hóspede<\/h2><p class="mut">Informe o valor do depósito. O hóspede recebe um link só dele, com esse valor travado: ele não consegue mudar. Só preenche os dados e anexa o comprovante. O link vale por 3 horas e só pode ser usado uma vez.<\/p>'
++'<label>Valor do depósito (R$)<\/label><input id="lk_v" type="number" inputmode="decimal" step="0.01" min="0" placeholder="Ex.: 300,00">'
++'<label>Nome do hóspede (opcional)<\/label><input id="lk_n" maxlength="100" autocomplete="off">'
++'<label>WhatsApp do hóspede (opcional, para enviar direto)<\/label><input id="lk_t" type="tel" inputmode="tel" placeholder="(32) 90000-0000" autocomplete="off">'
++'<p id="lk_m" style="color:#c0392b;min-height:18px;margin:6px 0 0"><\/p><div class="acts"><button class="btn" onclick="lkCria()">Criar link<\/button><button class="btn sec" onclick="closeM()">Fechar<\/button><\/div>'
++(L.length?'<b style="display:block;margin-top:14px">Links recentes<\/b>'+L.map(function(l){var st=lkSt(l);return '<div class="row" style="padding:8px 0;border-top:1px solid var(--bd)"><div><b>'+brl(+l.valor)+'<\/b> '+esc(l.nome||'')+'<div style="font-size:13px;color:'+st[1]+';font-weight:700">'+st[0]+'<\/div><\/div>'+(!l.usado_em&&new Date(l.expira_em)>new Date()?'<button class="btn sec" onclick="lkPronto(\''+l.id+'\')">Ver link<\/button>':'')+'<\/div>'}).join(''):'');
+$('#modal').classList.add('show')}
+async function lkCria(){var m=$('#lk_m'),v=parseFloat(String($('#lk_v').value).replace(',','.'));if(!(v>0)){m.textContent='Informe o valor do depósito.';return}
+var r=await SB.rpc('uai_criar_link',{p_valor:v,p_nome:$('#lk_n').value,p_telefone:$('#lk_t').value});
+if(r.error){m.textContent=/function|schema/i.test(r.error.message)?'Rode a atualização 10 no Supabase primeiro.':r.error.message;return}
+var l=r.data;S.lnk=(S.lnk||[]).concat([l]);lkPronto(l.id)}
+function lkPronto(id){var l=(S.lnk||[]).filter(function(x){return x.id==id})[0];if(!l)return;var u=lkUrl(l),
+t='Olá'+(l.nome?', '+String(l.nome).split(' ')[0]:'')+'! Para garantir sua reserva na Pousada Uai, o depósito é de '+brl(+l.valor)+'. Preencha seus dados e anexe o comprovante neste link (vale por 3 horas, até as '+lkHora(l.expira_em)+'): '+u,
+w=(typeof waMsg=='function'&&l.telefone?waMsg(l.telefone,t):'')||'https://wa.me/?text='+encodeURIComponent(t);
+$('#sheet').innerHTML='<h2>Link pronto<\/h2><div class="card"><b>'+brl(+l.valor)+'<\/b>'+(l.nome?' · '+esc(l.nome):'')+'<div class="mut">Vale até as '+lkHora(l.expira_em)+' (3 horas). Uso único.<\/div><\/div><input id="lk_u" readonly value="'+esc(u)+'" onclick="this.select()"><div class="acts"><button class="btn" onclick="lkCopy2()">Copiar link<\/button><a class="btn sec" style="text-decoration:none;text-align:center" href="'+w+'" target="_blank" rel="noopener">Enviar pelo WhatsApp<\/a><\/div><div class="acts"><button class="btn sec" onclick="lkSheet()">Voltar<\/button><button class="btn sec" style="color:#c0392b" onclick="lkDel(\''+l.id+'\')">Cancelar este link<\/button><\/div>';$('#modal').classList.add('show')}
+function lkCopy2(){var t=$('#lk_u'),ok=false;t.select();try{ok=document.execCommand('copy')}catch(e){}try{navigator.clipboard.writeText(t.value);ok=true}catch(e){}toast(ok?'Link copiado.':'Toque e segure no link para copiar.')}
+async function lkDel(id){var r=await SB.from('pre_links').delete().eq('id',id);if(r.error){toast(r.error.message);return}S.lnk=(S.lnk||[]).filter(function(x){return x.id!=id});lkSheet();toast('Link cancelado.')}
+var _bn10=banner;banner=function(){return '<div class="card" style="border-color:#2f6b3a;cursor:pointer" onclick="lkSheet()"><b style="color:#2f6b3a">🔗 Criar link para hóspede<\/b><br>Informe o valor do depósito e envie um link só dele.<\/div>'+_bn10()};
+if(typeof preSheet=='function'){var _ps10=preSheet;preSheet=function(id){_ps10(id);var p=preOf(id);if(p&&p.valor_link!=null){try{$('#sheet').insertAdjacentHTML('afterbegin','<div class="card" style="border-color:#2f6b3a"><b style="color:#2f6b3a">Link individual<\/b><div class="mut">Valor do depósito combinado: <b>'+brl(+p.valor_link)+'<\/b><\/div><\/div>')}catch(e){}}}}
+APP_VER='Versão 16';
 
 initV2();
 render();
