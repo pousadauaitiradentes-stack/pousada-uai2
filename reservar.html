@@ -57,7 +57,8 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 <label for="obs">Observações (opcional)</label><textarea id="obs" rows="3" maxlength="500" placeholder="Alguma necessidade ou pedido especial?"></textarea>
 
 <h1 style="margin-top:18px;font-size:18px">Depósito</h1>
-<div class="g2"><div><label for="dv">Valor depositado (R$)</label><input id="dv" type="number" inputmode="decimal" step="0.01" min="0"><div id="dv_n" style="font-size:12px;margin-top:4px"></div></div><div><label for="dd">Data do depósito</label><input id="dd" type="date"></div></div>
+<div id="vt_n" class="box" hidden style="margin:6px 0"></div>
+<div class="g2"><div><label for="dv">Depósito de garantia (R$)</label><input id="dv" type="number" inputmode="decimal" step="0.01" min="0"><div id="dv_n" style="font-size:12px;margin-top:4px"></div></div><div><label for="dd">Data do depósito</label><input id="dd" type="date"></div></div>
 <label for="arq">Comprovante do depósito (PDF ou imagem)</label>
 <input id="arq" type="file" accept="application/pdf,image/*" multiple>
 <div class="files" id="arq_l">Até 3 arquivos de 8 MB cada.</div>
@@ -105,7 +106,8 @@ async function init(){
   sb=supabase.createClient(URL_DB,KEY);
   var r=C?await sb.rpc('uai_link_info',{p_codigo:C}):await sb.rpc('uai_pre_config',{p_token:K});
   if(C&&!r.error){VL=+r.data.valor;var dv=$('dv');dv.value=VL.toFixed(2);dv.readOnly=true;dv.setAttribute('aria-readonly','true');dv.style.opacity='.8';
-    $('dv_n').textContent='Valor do depósito combinado com a pousada. Este valor não pode ser alterado.';
+    $('dv_n').textContent='Depósito de garantia combinado com a pousada. Este valor não pode ser alterado.';
+    if(r.data.total){$('vt_n').innerHTML='Valor total da reserva: <b>R$ '+(+r.data.total).toFixed(2).replace('.',',')+'</b><br>Depósito de garantia: <b>R$ '+VL.toFixed(2).replace('.',',')+'</b>';$('vt_n').hidden=false}
     if(r.data.nome)$('nome').value=r.data.nome;if(r.data.telefone)$('tel').value=r.data.telefone}
   if(r.error){$('invalido_msg').textContent=r.error.message||'Link inválido.';show('invalido');return}
   $('inst').textContent=r.data.instrucoes||'';
