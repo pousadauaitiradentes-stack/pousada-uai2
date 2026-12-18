@@ -53,11 +53,11 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 <label for="doc">CPF ou documento (para a ficha de hospedagem)</label><input id="doc" inputmode="numeric" maxlength="30">
 <div class="g2"><div><label for="ent">Entrada</label><input id="ent" type="date"></div><div><label for="sai">Saída</label><input id="sai" type="date"></div></div>
 <div class="g2"><div><label for="ad">Adultos</label><input id="ad" type="number" min="1" max="20" value="2" inputmode="numeric"></div><div><label for="cr">Crianças</label><input id="cr" type="number" min="0" max="20" value="0" inputmode="numeric"></div></div>
-<div class="g2"><div><label for="che">Horário previsto de chegada</label><input id="che" type="time"></div><div><label for="qp">Tipo de quarto</label><select id="qp"><option>Tanto faz</option><option>Casal</option><option>Duplo (solteiros)</option><option>Triplo</option><option>Quádruplo</option></select></div></div>
+<div class="g2"><div><label for="che">Horário previsto de chegada</label><input id="che" type="time"></div><div><label for="qp">Tipo de quarto</label><select id="qp"><option>Tanto faz</option><option>Casal</option><option>Triplo</option><option>Quádruplo</option></select></div></div>
 <label for="obs">Observações (opcional)</label><textarea id="obs" rows="3" maxlength="500" placeholder="Alguma necessidade ou pedido especial?"></textarea>
 
 <h1 style="margin-top:18px;font-size:18px">Depósito</h1>
-<div class="g2"><div><label for="dv">Valor depositado (R$)</label><input id="dv" type="number" inputmode="decimal" step="0.01" min="0"></div><div><label for="dd">Data do depósito</label><input id="dd" type="date"></div></div>
+<div class="g2"><div><label for="dv">Valor depositado (R$)</label><input id="dv" type="number" inputmode="decimal" step="0.01" min="0"><div id="dv_n" style="font-size:12px;margin-top:4px"></div></div><div><label for="dd">Data do depósito</label><input id="dd" type="date"></div></div>
 <label for="arq">Comprovante do depósito (PDF ou imagem)</label>
 <input id="arq" type="file" accept="application/pdf,image/*" multiple>
 <div class="files" id="arq_l">Até 3 arquivos de 8 MB cada.</div>
@@ -92,7 +92,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 var URL_DB='https://rwcfqfxqlhrrbphzispc.supabase.co',KEY='sb_publishable_SaCsNWugj6PHiBJcBLuwgQ_oroUS9H3';
 function $(i){return document.getElementById(i)}
 function show(id){['carregando','invalido','form','pronto'].forEach(function(k){$(k).hidden=k!=id})}
-var K=new URLSearchParams(location.search).get('k')||'',sb=null;
+var Q=new URLSearchParams(location.search),K=Q.get('k')||'',C=Q.get('c')||'',VL=null,sb=null;
 function hoje(){var d=new Date(Date.now()-new Date().getTimezoneOffset()*6e4);return d.toISOString().slice(0,10)}
 function erro(m){$('erro').textContent=m||''}
 function comprime(f){return new Promise(function(ok){if(!/^image\//.test(f.type)||/gif/i.test(f.type)){ok(f);return}
@@ -101,9 +101,12 @@ im.onerror=function(){URL.revokeObjectURL(u);ok(null)};im.src=u})}
 function uuid(){return (window.crypto&&crypto.randomUUID)?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,function(c){var r=Math.random()*16|0;return (c=='x'?r:(r&3|8)).toString(16)})}
 async function init(){
   if(!window.supabase){$('invalido_msg').textContent='Não foi possível carregar a página. Verifique a internet e tente de novo.';show('invalido');return}
-  if(!K){show('invalido');return}
+  if(!K&&!C){show('invalido');return}
   sb=supabase.createClient(URL_DB,KEY);
-  var r=await sb.rpc('uai_pre_config',{p_token:K});
+  var r=C?await sb.rpc('uai_link_info',{p_codigo:C}):await sb.rpc('uai_pre_config',{p_token:K});
+  if(C&&!r.error){VL=+r.data.valor;var dv=$('dv');dv.value=VL.toFixed(2);dv.readOnly=true;dv.setAttribute('aria-readonly','true');dv.style.opacity='.8';
+    $('dv_n').textContent='Valor do depósito combinado com a pousada. Este valor não pode ser alterado.';
+    if(r.data.nome)$('nome').value=r.data.nome;if(r.data.telefone)$('tel').value=r.data.telefone}
   if(r.error){$('invalido_msg').textContent=r.error.message||'Link inválido.';show('invalido');return}
   $('inst').textContent=r.data.instrucoes||'';
   $('ent').min=hoje();$('sai').min=hoje();$('dd').max=hoje();
@@ -126,7 +129,8 @@ $('form').addEventListener('submit',async function(ev){ev.preventDefault();erro(
   if(!$('ok').checked)return erro('Marque a autorização de uso dos dados.');
   var b=$('enviar');b.disabled=true;b.textContent='Enviando...';
   try{
-    var r=await sb.rpc('uai_pre_reserva',{p_token:K,p:{nome:nome,telefone:tel,email:$('email').value.trim(),documento:$('doc').value.trim(),entrada:ent,saida:sai,adultos:$('ad').value,criancas:$('cr').value,chegada:$('che').value,quarto_pref:$('qp').value,obs:('[Concordou com a política de cancelamento em '+new Date().toLocaleString('pt-BR')+'] '+$('obs').value.trim()).slice(0,600),dep_valor:$('dv').value,dep_data:$('dd').value,aceite:true,website:$('website').value}});
+    var args={p:{nome:nome,telefone:tel,email:$('email').value.trim(),documento:$('doc').value.trim(),entrada:ent,saida:sai,adultos:$('ad').value,criancas:$('cr').value,chegada:$('che').value,quarto_pref:$('qp').value,obs:('[Concordou com a política de cancelamento em '+new Date().toLocaleString('pt-BR')+'] '+$('obs').value.trim()).slice(0,600),dep_valor:$('dv').value,dep_data:$('dd').value,aceite:true,website:$('website').value}};if(C)args.p_codigo=C;else args.p_token=K;
+    var r=await sb.rpc(C?'uai_pre_reserva_link':'uai_pre_reserva',args);
     if(r.error)throw new Error(r.error.message);
     var id=r.data,falhas=[];
     for(var j=0;j<fs.length;j++){
@@ -136,7 +140,7 @@ $('form').addEventListener('submit',async function(ev){ev.preventDefault();erro(
         if(blob.size>8*1048576)throw new Error('maior que 8 MB');
         var tipo=blob.type||fs[j].type,ext=tipo=='application/pdf'?'pdf':(tipo=='image/png'?'png':(tipo=='image/webp'?'webp':'jpg')),path=id+'/'+uuid()+'.'+ext;
         var up=await sb.storage.from('pre-comprovantes').upload(path,blob,{contentType:tipo,upsert:false});if(up.error)throw up.error;
-        var an=await sb.rpc('uai_pre_anexo',{p_token:K,p_id:id,p_caminho:path,p_nome:fs[j].name,p_tipo:tipo,p_tamanho:blob.size});if(an.error)throw an.error;
+        var an=await sb.rpc(C?'uai_pre_anexo_link':'uai_pre_anexo',{p_token:C?undefined:K,p_codigo:C||undefined,p_id:id,p_caminho:path,p_nome:fs[j].name,p_tipo:tipo,p_tamanho:blob.size});if(an.error)throw an.error;
       }catch(e2){falhas.push(fs[j].name)}
     }
     var m='Enviado para o WhatsApp '+$('tel').value+'.';
