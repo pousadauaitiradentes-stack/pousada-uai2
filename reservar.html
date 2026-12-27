@@ -51,9 +51,9 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 <label for="tel">WhatsApp com DDD</label><input id="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="(32) 90000-0000" maxlength="20">
 <label for="email">E-mail (opcional)</label><input id="email" type="email" autocomplete="email" maxlength="120">
 <label for="doc">CPF ou documento (para a ficha de hospedagem)</label><input id="doc" inputmode="numeric" maxlength="30">
-<div class="g2"><div><label for="ent">Entrada</label><input id="ent" type="date"></div><div><label for="sai">Saída</label><input id="sai" type="date"></div></div>
+<div class="g2"><div><label for="ent">Entrada</label><input id="ent" type="date"></div><div><label for="sai">Saída</label><input id="sai" type="date"></div></div><div id="dt_n" style="font-size:12px;margin:-4px 0 6px"></div>
 <div class="g2"><div><label for="ad">Adultos</label><input id="ad" type="number" min="1" max="20" value="2" inputmode="numeric"></div><div><label for="cr">Crianças</label><input id="cr" type="number" min="0" max="20" value="0" inputmode="numeric"></div></div>
-<div class="g2"><div><label for="che">Horário previsto de chegada</label><input id="che" type="time"></div><div><label for="qp">Tipo de quarto</label><select id="qp"><option>Tanto faz</option><option>Casal</option><option>Triplo</option><option>Quádruplo</option></select></div></div>
+<div class="g2"><div><label for="che">Horário previsto de chegada</label><input id="che" type="time"></div><div><label for="qp">Tipo de quarto</label><select id="qp"><option>Tanto faz</option><option>Casal</option><option>Triplo</option></select></div></div>
 <label for="obs">Observações (opcional)</label><textarea id="obs" rows="3" maxlength="500" placeholder="Alguma necessidade ou pedido especial?"></textarea>
 
 <h1 style="margin-top:18px;font-size:18px">Depósito</h1>
@@ -108,10 +108,12 @@ async function init(){
   if(C&&!r.error){VL=+r.data.valor;var dv=$('dv');dv.value=VL.toFixed(2);dv.readOnly=true;dv.setAttribute('aria-readonly','true');dv.style.opacity='.8';
     $('dv_n').textContent='Depósito de garantia combinado com a pousada. Este valor não pode ser alterado.';
     if(r.data.total){$('vt_n').innerHTML='Valor total da reserva: <b>R$ '+(+r.data.total).toFixed(2).replace('.',',')+'</b><br>Depósito de garantia: <b>R$ '+VL.toFixed(2).replace('.',',')+'</b>';$('vt_n').hidden=false}
+    if(r.data.entrada&&r.data.saida){['ent','sai'].forEach(function(k){var e=$(k);e.value=r.data[k=='ent'?'entrada':'saida'];e.disabled=true;e.style.opacity='.8';e.removeAttribute('min')});$('dt_n').textContent='Datas definidas pela pousada. Não podem ser alteradas.';var f=function(x){return x.split('-').reverse().join('/')};$('vt_n').hidden=false;$('vt_n').innerHTML+='<br>Check-in: <b>'+f(r.data.entrada)+'</b> · Check-out: <b>'+f(r.data.saida)+'</b>'}
+    if(r.data.quartos>1){$('vt_n').hidden=false;$('vt_n').innerHTML+='<br>Quartos reservados: <b>'+r.data.quartos+'</b>'}
     if(r.data.nome)$('nome').value=r.data.nome;if(r.data.telefone)$('tel').value=r.data.telefone}
   if(r.error){$('invalido_msg').textContent=r.error.message||'Link inválido.';show('invalido');return}
   $('inst').textContent=r.data.instrucoes||'';
-  $('ent').min=hoje();$('sai').min=hoje();$('dd').max=hoje();
+  if(!C){$('ent').min=hoje();$('sai').min=hoje()}$('dd').max=hoje();
   show('form')}
 $('arq').addEventListener('change',function(){var L=[].slice.call(this.files||[]);
   $('arq_l').textContent=L.length?L.map(function(f){return f.name}).join(', '):'Até 3 arquivos de 8 MB cada.'});
