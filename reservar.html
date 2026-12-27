@@ -43,6 +43,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 <div id="invalido" class="card" hidden><h1>Link indisponível</h1><p id="invalido_msg">Este link não é válido ou venceu. Peça um novo link à pousada.</p></div>
 
 <form id="form" class="card" hidden autocomplete="on" novalidate>
+<div id="cd" class="box" hidden style="margin:0 0 10px;text-align:center;font-weight:700"></div>
 <h1>Pré-reserva</h1>
 <p>Preencha seus dados para reservar. Você não precisa criar conta nem entrar em nenhum sistema.</p>
 <div class="box" id="inst"></div>
@@ -110,6 +111,9 @@ async function init(){
     if(r.data.total){$('vt_n').innerHTML='Valor total da reserva: <b>R$ '+(+r.data.total).toFixed(2).replace('.',',')+'</b><br>Depósito de garantia: <b>R$ '+VL.toFixed(2).replace('.',',')+'</b>';$('vt_n').hidden=false}
     if(r.data.entrada&&r.data.saida){['ent','sai'].forEach(function(k){var e=$(k);e.value=r.data[k=='ent'?'entrada':'saida'];e.disabled=true;e.style.opacity='.8';e.removeAttribute('min')});$('dt_n').textContent='Datas definidas pela pousada. Não podem ser alteradas.';var f=function(x){return x.split('-').reverse().join('/')};$('vt_n').hidden=false;$('vt_n').innerHTML+='<br>Check-in: <b>'+f(r.data.entrada)+'</b> · Check-out: <b>'+f(r.data.saida)+'</b>'}
     if(r.data.quartos>1){$('vt_n').hidden=false;$('vt_n').innerHTML+='<br>Quartos reservados: <b>'+r.data.quartos+'</b>'}
+    if(r.data.expira){var off=r.data.agora?Date.now()-new Date(r.data.agora).getTime():0,fim=new Date(r.data.expira).getTime(),cd=$('cd');cd.hidden=false;
+      var tick=function(){var s=Math.floor((fim-(Date.now()-off))/1000);if(s<=0){clearInterval(tm);$('invalido_msg').textContent='O tempo deste link terminou. Peça um novo link à pousada.';show('invalido');return}
+        var h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60,p=function(n){return (n<10?'0':'')+n};cd.textContent='⏱ Este link vale por mais '+p(h)+':'+p(m)+':'+p(x);cd.style.color=s<600?'#c0392b':''},tm=setInterval(tick,1000);tick()}
     if(r.data.nome)$('nome').value=r.data.nome;if(r.data.telefone)$('tel').value=r.data.telefone}
   if(r.error){$('invalido_msg').textContent=r.error.message||'Link inválido.';show('invalido');return}
   $('inst').textContent=r.data.instrucoes||'';
