@@ -1331,7 +1331,20 @@ t='Olá, '+pnome(r.guest)+'! Sua reserva na Pousada Uai está confirmada.\nEntra
 var _ps20=preSheet;preSheet=function(id){_ps20(id);var p=preOf(id);if(p&&(+p.qtd_quartos||1)>1){try{$('#sheet').insertAdjacentHTML('afterbegin','<div class="card" style="border-color:var(--pri)"><b>Quartos pedidos no link: '+p.qtd_quartos+'<\/b><\/div>')}catch(e){}}};
 
 
-APP_VER='Versão 20';
+/* ===== Versão 21: adicionar quarto na edição, excluir links, limpeza automática ===== */
+var _sy21=stay;stay=function(id){_sy21(id);var r=fr(id);if(!r||r.cancel)return;var n=r.grp?grpRows(r).length:1;if(n>=S.rooms.length)return;var a=$('#sheet .acts');
+if(a)a.insertAdjacentHTML('beforebegin','<button class="btn sec" style="width:100%;margin:8px 0" onclick="stAddRoom(\''+id+'\')">➕ Adicionar outro quarto a esta reserva<\/button>')};
+function stAddRoom(id){var r=fr(id);if(!r)return;openForm(r);setTimeout(function(){var b=$('#xr_box');if(b&&b.scrollIntoView)b.scrollIntoView();xrAsk()},0)}
+function lkVivo(l){return l.usado_em||new Date(l.expira_em)>new Date()}
+var _lk21=lkSheet;lkSheet=function(){S.lnk=(S.lnk||[]).filter(lkVivo);_lk21();
+var rows=document.querySelectorAll('#sheet .row[style*="border-top"]');var L=(S.lnk||[]).slice().sort(function(a,b){return String(b.criado_em).localeCompare(String(a.criado_em))}).slice(0,12);
+rows.forEach(function(rw,i){var l=L[i];if(!l||l.usado_em)return;rw.insertAdjacentHTML('beforeend','<button class="btn sec" style="color:#c0392b;margin-left:6px" onclick="lkDelAsk(\''+l.id+'\')">Excluir<\/button>')});
+try{SB.rpc('uai_limpar_links').then(function(){},function(){})}catch(e){}};
+function lkDelAsk(id){var l=(S.lnk||[]).filter(function(x){return x.id==id})[0];if(!l)return;$('#sheet').innerHTML='<h2>Excluir este link?<\/h2><div class="card"><b>'+brl(+(l.valor_total||l.valor))+'<\/b> '+esc(l.nome||'')+'<div class="mut">O hóspede não conseguirá mais abrir este link.<\/div><\/div><div class="acts"><button class="btn" style="background:#c0392b" onclick="lkDel(\''+id+'\')">Sim, excluir<\/button><button class="btn sec" onclick="lkSheet()">Não<\/button><\/div>'}
+setInterval(function(){if(S.lnk&&S.lnk.some(function(l){return !lkVivo(l)}))S.lnk=S.lnk.filter(lkVivo)},60000);
+
+
+APP_VER='Versão 21';
 
 initV2();
 render();
