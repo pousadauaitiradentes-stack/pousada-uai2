@@ -206,7 +206,7 @@ function vCal(){
     var c='';i=0;
     while(i<days.length){
       var d=days[i],x=resAt(r.id,d);
-      if(x){var n=1;while(i+n<days.length&&days[i+n]<x.out)n++;c+='<td class="o '+x.src+'" colspan="'+n+'" tabindex="0" onclick="edit(\''+x.id+'\')">'+esc(x.guest.split(' ')[0])+'</td>';i+=n}
+      if(x){var n=1;while(i+n<days.length&&days[i+n]<x.out)n++;c+='<td class="o '+x.src+'" colspan="'+n+'" tabindex="0" onclick="edit(\''+x.id+'\')">'+esc(x.guest.split(' ')[0])+grpTag(x)+'</td>';i+=n}
       else{c+='<td class="'+dcls(d)+'" tabindex="0" onclick="newRes('+r.id+',\''+d+'\')"></td>';i++}
     }
     h+='<tr><th class="rn">'+esc(r.name)+'</th>'+c+'</tr>';
@@ -387,16 +387,16 @@ co=ok.filter(function(r){return r.out==T&&r.in<T&&r.status!='encerrada'}),
 st=ok.filter(function(r){return r.in<T&&r.out>T&&r.status!='encerrada'}),
 fut=ok.filter(function(r){return r.in>T}).sort(function(a,b){return a.in<b.in?-1:a.in>b.in?1:0}),
 done=A.filter(function(r){return r.cancel||r.status=='encerrada'}).sort(function(a,b){return a.out<b.out?1:-1}),
-nh=pend.length+ci.length+co.length+st.length,h='';
+nh=gcnt(pend)+gcnt(ci)+gcnt(co)+gcnt(st),h='';
 function sg(k,n,c){return '<button class="'+(RS==k?'on':'')+'" onclick="RS=\''+k+'\';list()">'+n+' ('+c+')</button>'}
-$('#seg').innerHTML=sg('hoje','Hoje',nh)+sg('fut','Futuras',fut.length)+sg('done','Concluídas',done.length)+sg('pre','Pré',npre());
+$('#seg').innerHTML=sg('hoje','Hoje',nh)+sg('fut','Futuras',gcnt(fut))+sg('done','Concluídas',gcnt(done))+sg('pre','Pré',npre());
 if(RS=='hoje'){
 h+='<p class="mut" style="margin:8px 0 0">'+DW[new Date(T+'T12:00:00').getDay()]+', '+br(T)+'</p>';
-var o=[['todos','Todos']];if(pend.length)o.push(['pend','Pendentes ('+pend.length+')']);o.push(['ci','Chegadas ('+ci.length+')'],['co','Saídas ('+co.length+')'],['st','Hospedados ('+st.length+')']);
+var o=[['todos','Todos']];if(pend.length)o.push(['pend','Pendentes ('+gcnt(pend)+')']);o.push(['ci','Chegadas ('+gcnt(ci)+')'],['co','Saídas ('+gcnt(co)+')'],['st','Hospedados ('+gcnt(st)+')']);
 if(RF=='pend'&&!pend.length)RF='todos';
 h+=pills('RF',o,RF);
 var G={pend:['Fechamento pendente',pend,1],ci:['Chegadas',ci],co:['Saídas',co],st:['Hospedados',st]},ks=RF=='todos'?['pend','ci','co','st']:[RF],any=0;
-ks.forEach(function(k){var g=G[k];if(g[1].length){any=1;h+=(RF=='todos'?'<div class="mut" style="margin:12px 0 4px;font-weight:600'+(g[2]?';color:#c0392b':'')+'">'+g[0]+' ('+g[1].length+')</div>':'')+g[1].map(rc).join('')}});
+ks.forEach(function(k){var g=G[k];if(g[1].length){any=1;h+=(RF=='todos'?'<div class="mut" style="margin:12px 0 4px;font-weight:600'+(g[2]?';color:#c0392b':'')+'">'+g[0]+' ('+gcnt(g[1])+')</div>':'')+g[1].map(rc).join('')}});
 if(!any)h+='<p class="empty">Nada para mostrar aqui hoje.</p>'}
 else if(RS=='fut'){
 var lim=FF=='7'?add(T,7):FF=='mes'?T.slice(0,7)+'-31':'9999',fl=fut.filter(function(r){return r.in<=lim});
@@ -545,8 +545,9 @@ function bsum(L,f){return L.filter(function(p){return p.f==f}).reduce(function(s
 function mapRes(r,C,P){var cs=C.filter(function(x){return x.reserva_id==r.id}).map(function(x){return {n:x.produto,v:+x.valor_unit,q:x.quantidade}}),
 ps=P.filter(function(x){return x.reserva_id==r.id}).map(function(x){return {d:String(x.criado_em).slice(0,10),v:+x.valor,f:x.forma}}),paid=+r.pago||0,sm=ps.reduce(function(s,p){return s+p.v},0);
 if(paid-sm>0.005)ps.push({d:r.entrada,v:paid-sm,f:'ni'});
-return {id:r.id,room:r.quarto_id,guest:r.hospede,phone:r.telefone||'',email:r.email||'',in:r.entrada,out:r.saida,src:r.origem,total:+r.total||0,paid:paid,notes:r.obs||'',bed:r.configuracao||'',bid:r.booking_id||'',cancel:r.cancelada,status:r.status,cli:r.cliente_id||undefined,cpend:!!r.cancel_pendente,cfee:r.cancel_taxa==null?undefined:+r.cancel_taxa,fech:r.fechamento||undefined,cin:r.checkin_em||undefined,cend:r.encerrada_em||undefined,cons:cs,pgs:ps,pc:bsum(ps,'credito'),pd:bsum(ps,'debito')}}
-function toRow(r){var n=new Date().toISOString();return {id:r.id,quarto_id:r.room||null,hospede:r.guest,telefone:r.phone||null,email:r.email||null,entrada:r.in,saida:r.out,origem:r.src,total:+r.total||0,pago:+r.paid||0,obs:r.notes||null,booking_id:r.bid||null,cancelada:!!r.cancel,status:r.status||'reservada',checkin_em:r.status&&r.status!='reservada'?(r.cin||n):null,encerrada_em:r.status=='encerrada'?(r.cend||n):null,fechamento:r.fech||null,configuracao:r.bed||null,cancel_pendente:!!r.cpend,excluida_em:null}}
+return {id:r.id,grp:r.grupo_id||undefined,room:r.quarto_id,guest:r.hospede,phone:r.telefone||'',email:r.email||'',in:r.entrada,out:r.saida,src:r.origem,total:+r.total||0,paid:paid,notes:r.obs||'',bed:r.configuracao||'',bid:r.booking_id||'',cancel:r.cancelada,status:r.status,cli:r.cliente_id||undefined,cpend:!!r.cancel_pendente,cfee:r.cancel_taxa==null?undefined:+r.cancel_taxa,fech:r.fechamento||undefined,cin:r.checkin_em||undefined,cend:r.encerrada_em||undefined,cons:cs,pgs:ps,pc:bsum(ps,'credito'),pd:bsum(ps,'debito')}}
+function toRow(r){var n=new Date().toISOString();var o=toRow0(r);if(r.grp)o.grupo_id=r.grp;return o}
+function toRow0(r){var n=new Date().toISOString();return {id:r.id,quarto_id:r.room||null,hospede:r.guest,telefone:r.phone||null,email:r.email||null,entrada:r.in,saida:r.out,origem:r.src,total:+r.total||0,pago:+r.paid||0,obs:r.notes||null,booking_id:r.bid||null,cancelada:!!r.cancel,status:r.status||'reservada',checkin_em:r.status&&r.status!='reservada'?(r.cin||n):null,encerrada_em:r.status=='encerrada'?(r.cend||n):null,fechamento:r.fech||null,configuracao:r.bed||null,cancel_pendente:!!r.cpend,excluida_em:null}}
 function cfgFrom(A){var m={};A.forEach(function(x){m[x.chave]=x.valor});return {pin:m.pin_definido=='sim',c:{comm:+m.comissao_booking||0,card:+m.taxa_credito||0,deb:+m.taxa_debito||0,part:+m.participacao_func||0,base:m.base_participacao=='bruta'?'bruta':m.base_participacao=='hospedagem'?'hosp':'liq',hco:m.hora_checkout||'12:00',emails:m.emails_relatorio||'',fer:m.feriados_locais||'',reg:m.regras_despesas||'',smin:+m.salario_minimo||1621,pass:m.passagem_valor==null?5.4:(+m.passagem_valor||0),inss:m.inss_tabela||'',ltok:m.link_reserva_token||'',linst:m.link_reserva_instrucoes||'',auto:m.envio_automatico=='sim'}}}
 function cfgRows(c){return [['comissao_booking',c.comm],['taxa_credito',c.card],['taxa_debito',c.deb],['participacao_func',c.part],['base_participacao',c.base=='bruta'?'bruta':c.base=='hosp'?'hospedagem':'liquida'],['hora_checkout',c.hco],['emails_relatorio',c.emails||''],['feriados_locais',c.fer||''],['regras_despesas',c.reg||''],['salario_minimo',c.smin||1621],['passagem_valor',c.pass==null?5.4:c.pass],['inss_tabela',c.inss||DEF_INSS_JSON],['link_reserva_instrucoes',c.linst||DEF_LINST],['envio_automatico',c.auto?'sim':'nao']].map(function(x){return {chave:x[0],valor:String(x[1])}})}
 function snap(){SNAP={res:{},desp:{},rooms:{},prod:JSON.stringify(S.prod),cfg:JSON.stringify(S.cfg)};S.res.forEach(function(r){SNAP.res[r.id]=JSON.stringify(r)});S.desp.forEach(function(d){SNAP.desp[d.id]=JSON.stringify(d)});S.rooms.forEach(function(r){SNAP.rooms[r.id]=JSON.stringify(r)})}
@@ -563,8 +564,8 @@ S.team=R[7];S.cli=R[8]||[];S.fun=R[9]||[];S.fex=R[10]||[];S.fol=R[11]||[];S.anx=
 function save(){try{localStorage.setItem('uai-rem',JSON.stringify(S.rem))}catch(e){}if(SNAP)syncUp()}
 async function syncUp(){if(SYNCING){PQ=1;return}SYNCING=true;try{do{PQ=0;await syncOnce()}while(PQ)}catch(e){toast('Não foi possível salvar: '+((e&&e.message)||e));try{await loadAll()}catch(x){}render()}SYNCING=false;LASTSYNC=Date.now()}
 async function syncOnce(){function ck(r){if(r.error)throw r.error;return r}
-var cur={};S.res.forEach(function(r){cur[r.id]=r});
-for(var id in cur){var r=cur[id],j=JSON.stringify(r),o=SNAP.res[id];if(o===j)continue;
+var sent={};var cur={};S.res.forEach(function(r){cur[r.id]=r});
+for(var id in cur){var r=cur[id],j=JSON.stringify(r),o=SNAP.res[id];sent[id]=j;if(o===j)continue;
 var row=toRow(r);if(!o)row.criado_por=ME.id;ck(await SB.from('reservas').upsert(row));var oo=o?JSON.parse(o):{};
 if(JSON.stringify(oo.cons||[])!==JSON.stringify(r.cons||[])){ck(await SB.from('consumos').delete().eq('reserva_id',id));if((r.cons||[]).length)ck(await SB.from('consumos').insert(r.cons.map(function(c){return {reserva_id:id,produto:c.n,quantidade:c.q,valor_unit:c.v,criado_por:ME.id}})))}
 var pj=function(x){return JSON.stringify((x.pgs||[]).filter(function(p){return p.f!='ni'}).map(function(p){return [p.d,p.v,p.f]}))};
@@ -576,7 +577,8 @@ for(var e in SNAP.desp){if(!cd[e])ck(await SB.from('despesas').delete().eq('id',
 S.rooms.forEach(function(q){});for(var i=0;i<S.rooms.length;i++){var q=S.rooms[i];if(SNAP.rooms[q.id]!==JSON.stringify(q))ck(await SB.from('quartos').upsert({id:q.id,nome:q.name,tipo:q.type||null,capacidade:q.cap,diaria:q.price}))}
 if(SNAP.prod!==JSON.stringify(S.prod)){ck(await SB.from('produtos').delete().neq('id',0));if(S.prod.length)ck(await SB.from('produtos').insert(S.prod.map(function(p){return {nome:p.n,preco:p.v}})))}
 if(SNAP.cfg!==JSON.stringify(S.cfg))ck(await SB.from('ajustes').upsert(cfgRows(S.cfg)))}
-snap()}
+snap();fixSent(sent)}
+function fixSent(sent){for(var k in SNAP.res){if(sent[k]===undefined)delete SNAP.res[k];else if(sent[k]!==SNAP.res[k])SNAP.res[k]=sent[k]}for(var k2 in sent){if(SNAP.res[k2]===undefined&&!S.res.some(function(x){return x.id==k2}))SNAP.res[k2]=sent[k2]}}
 function watch(){if(CH)return;CH=SB.channel('uai').on('postgres_changes',{event:'*',schema:'public'},function(){clearTimeout(RL);RL=setTimeout(async function(){if(SYNCING||Date.now()-LASTSYNC<2500)return;try{await loadAll();render()}catch(e){}},700)}).subscribe();
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&LOG&&!SYNCING)loadAll().then(render).catch(function(){})})}
 async function boot(){try{var s=(await SB.auth.getSession()).data.session;if(s){await loadAll();LOG=PENDING?0:1;watch();if(LOG&&bioOn())LOCK=true}}catch(e){}BOOT=false;render()}
@@ -687,7 +689,7 @@ if(onBack()){EXIT=0;history.pushState({uai:'g'},'');return}
 if(EXIT){GUARD=false;history.back();return}
 EXIT=1;toast('Toque em voltar de novo para sair.');setTimeout(function(){EXIT=0},2200);history.pushState({uai:'g'},'')});
 
-var BEDS=['Casal','Triplo','Quádruplo'],HC={},SNZ={},POPUP=null,PT=null;
+var BEDS=['Casal','Triplo'],HC={},SNZ={},POPUP=null,PT=null;
 function pascoa(y){var a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),dia=(h+l-7*m+114)%31+1;return y+'-'+p2(mo)+'-'+p2(dia)}
 function feriados(y){var k=y+'|'+(S.cfg.fer||'');if(HC[k])return HC[k];var m={},P=pascoa(y);
 [['01-01','Confraternização Universal'],['04-21','Tiradentes'],['05-01','Dia do Trabalho'],['09-07','Independência'],['10-12','Nossa Senhora Aparecida'],['11-02','Finados'],['11-15','Proclamação da República'],['11-20','Consciência Negra'],['12-25','Natal']].forEach(function(x){m[y+'-'+x[0]]=x[1]});
@@ -1193,30 +1195,143 @@ APP_VER='Versão 15';
 S.lnk=S.lnk||[];
 var _la10=loadAll;loadAll=async function(){var r=await _la10.apply(this,arguments);try{if(!PENDING&&ME&&(ROLE=='admin'||ME.ver_reservas))S.lnk=await pg('pre_links').catch(function(){return []});else S.lnk=[]}catch(e){}return r};
 function lkUrl(l){return location.origin+location.pathname.replace(/[^/]*$/,'')+'reservar.html?c='+encodeURIComponent(l.codigo)}
+function lkD(d){return d?String(d).split('-').reverse().join('/'):'-'}
 function lkHora(d){try{return new Date(d).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}catch(e){return ''}}
 function lkSt(l){return l.usado_em?['Preenchido','var(--ok)']:(new Date(l.expira_em)<new Date()?['Vencido','var(--mut)']:['Aguardando até '+lkHora(l.expira_em),'#b8730a'])}
 function lkSheet(){var L=(S.lnk||[]).slice().sort(function(a,b){return String(b.criado_em).localeCompare(String(a.criado_em))}).slice(0,12);
-$('#sheet').innerHTML='<h2>🔗 Link para um hóspede<\/h2><p class="mut">Informe o valor total e o depósito de garantia. O hóspede recebe um link só dele, com esse valor travado: ele não consegue mudar. Só preenche os dados e anexa o comprovante. O link vale por 3 horas e só pode ser usado uma vez.<\/p>'
+$('#sheet').innerHTML='<h2>🔗 Link para um hóspede<\/h2><p class="mut">Informe as datas, a quantidade de quartos, o valor total e o depósito de garantia. O hóspede recebe um link só dele, com esse valor travado: ele não consegue mudar. Só preenche os dados e anexa o comprovante. O link vale por 3 horas e só pode ser usado uma vez.<\/p>'
 +'<label>Valor total da reserva (R$)<\/label><input id="lk_tt" type="number" inputmode="decimal" step="0.01" min="0" placeholder="Ex.: 900,00">'
 +'<label>Depósito de garantia (R$)<\/label><input id="lk_v" type="number" inputmode="decimal" step="0.01" min="0" placeholder="Ex.: 300,00">'
++'<div class="g2"><div><label>Check-in<\/label><input id="lk_in" type="date"><\/div><div><label>Check-out<\/label><input id="lk_out" type="date"><\/div><\/div>'
++'<label>Quantidade de quartos<\/label><select id="lk_q">'+S.rooms.map(function(x,i){return '<option value="'+(i+1)+'">'+(i+1)+(i?' quartos':' quarto')+'<\/option>'}).join('')+'<\/select>'
 +'<label>Nome do hóspede (opcional)<\/label><input id="lk_n" maxlength="100" autocomplete="off">'
 +'<label>WhatsApp do hóspede (opcional, para enviar direto)<\/label><input id="lk_t" type="tel" inputmode="tel" placeholder="(32) 90000-0000" autocomplete="off">'
 +'<p id="lk_m" style="color:#c0392b;min-height:18px;margin:6px 0 0"><\/p><div class="acts"><button class="btn" onclick="lkCria()">Criar link<\/button><button class="btn sec" onclick="closeM()">Fechar<\/button><\/div>'
-+(L.length?'<b style="display:block;margin-top:14px">Links recentes<\/b>'+L.map(function(l){var st=lkSt(l);return '<div class="row" style="padding:8px 0;border-top:1px solid var(--bd)"><div><b>'+brl(+l.valor)+'<\/b> de '+brl(+(l.valor_total||l.valor))+' '+esc(l.nome||'')+'<div style="font-size:13px;color:'+st[1]+';font-weight:700">'+st[0]+'<\/div><\/div>'+(!l.usado_em&&new Date(l.expira_em)>new Date()?'<button class="btn sec" onclick="lkPronto(\''+l.id+'\')">Ver link<\/button>':'')+'<\/div>'}).join(''):'');
++(L.length?'<b style="display:block;margin-top:14px">Links recentes<\/b>'+L.map(function(l){var st=lkSt(l);return '<div class="row" style="padding:8px 0;border-top:1px solid var(--bd)"><div><b>'+brl(+l.valor)+'<\/b> de '+brl(+(l.valor_total||l.valor))+(l.qtd_quartos>1?' · '+l.qtd_quartos+' quartos':'')+' '+esc(l.nome||'')+'<div style="font-size:13px;color:'+st[1]+';font-weight:700">'+st[0]+'<\/div><\/div>'+(!l.usado_em&&new Date(l.expira_em)>new Date()?'<button class="btn sec" onclick="lkPronto(\''+l.id+'\')">Ver link<\/button>':'')+'<\/div>'}).join(''):'');
 $('#modal').classList.add('show')}
-async function lkCria(){var m=$('#lk_m'),v=parseFloat(String($('#lk_v').value).replace(',','.')),tt=parseFloat(String($('#lk_tt').value).replace(',','.'));if(!(tt>0)){m.textContent='Informe o valor total da reserva.';return}if(!(v>0)){m.textContent='Informe o depósito de garantia.';return}if(v>tt){m.textContent='O depósito não pode ser maior que o total.';return}
-var r=await SB.rpc('uai_criar_link',{p_total:tt,p_deposito:v,p_nome:$('#lk_n').value,p_telefone:$('#lk_t').value});
-if(r.error){m.textContent=/function|schema/i.test(r.error.message)?'Rode a atualização 11 no Supabase primeiro.':r.error.message;return}
+async function lkCria(){var m=$('#lk_m'),v=parseFloat(String($('#lk_v').value).replace(',','.')),tt=parseFloat(String($('#lk_tt').value).replace(',','.'));if(!(tt>0)){m.textContent='Informe o valor total da reserva.';return}if(!(v>0)){m.textContent='Informe o depósito de garantia.';return}if(v>tt){m.textContent='O depósito não pode ser maior que o total.';return}var di=$('#lk_in').value,dout=$('#lk_out').value;if(!di||!dout){m.textContent='Informe as datas de check-in e check-out.';return}if(dout<=di){m.textContent='O check-out precisa ser depois do check-in.';return}
+var r=await SB.rpc('uai_criar_link',{p_total:tt,p_deposito:v,p_nome:$('#lk_n').value,p_telefone:$('#lk_t').value,p_entrada:di,p_saida:dout,p_quartos:+$('#lk_q').value||1});
+if(r.error){m.textContent=/function|schema/i.test(r.error.message)?'Rode a atualização 14 no Supabase primeiro.':r.error.message;return}
 var l=r.data;S.lnk=(S.lnk||[]).concat([l]);lkPronto(l.id)}
 function lkPronto(id){var l=(S.lnk||[]).filter(function(x){return x.id==id})[0];if(!l)return;var u=lkUrl(l),
-t='Olá'+(l.nome?', '+String(l.nome).split(' ')[0]:'')+'! Para garantir sua reserva na Pousada Uai, o valor total da reserva é '+brl(+l.valor_total)+' e o depósito de garantia é '+brl(+l.valor)+'. Preencha seus dados e anexe o comprovante neste link (vale por 3 horas, até as '+lkHora(l.expira_em)+'): '+u,
+t='Olá'+(l.nome?', '+String(l.nome).split(' ')[0]:'')+'! Para garantir sua reserva na Pousada Uai, o valor total da reserva é '+brl(+l.valor_total)+' e o depósito de garantia é '+brl(+l.valor)+(l.qtd_quartos>1?', para '+l.qtd_quartos+' quartos':'')+', para o período de '+lkD(l.entrada)+' a '+lkD(l.saida)+'. Preencha seus dados e anexe o comprovante neste link (vale por 3 horas, até as '+lkHora(l.expira_em)+'): '+u,
 w=(typeof waMsg=='function'&&l.telefone?waMsg(l.telefone,t):'')||'https://wa.me/?text='+encodeURIComponent(t);
-$('#sheet').innerHTML='<h2>Link pronto<\/h2><div class="card"><b>Total '+brl(+l.valor_total)+'<\/b> · Depósito '+brl(+l.valor)+(l.nome?' · '+esc(l.nome):'')+'<div class="mut">Vale até as '+lkHora(l.expira_em)+' (3 horas). Uso único.<\/div><\/div><input id="lk_u" readonly value="'+esc(u)+'" onclick="this.select()"><div class="acts"><button class="btn" onclick="lkCopy2()">Copiar link<\/button><a class="btn sec" style="text-decoration:none;text-align:center" href="'+w+'" target="_blank" rel="noopener">Enviar pelo WhatsApp<\/a><\/div><div class="acts"><button class="btn sec" onclick="lkSheet()">Voltar<\/button><button class="btn sec" style="color:#c0392b" onclick="lkDel(\''+l.id+'\')">Cancelar este link<\/button><\/div>';$('#modal').classList.add('show')}
+$('#sheet').innerHTML='<h2>Link pronto<\/h2><div class="card"><b>Total '+brl(+l.valor_total)+'<\/b> · Depósito '+brl(+l.valor)+(l.nome?' · '+esc(l.nome):'')+'<div class="mut">'+(l.qtd_quartos>1?l.qtd_quartos+' quartos · ':'1 quarto · ')+'Check-in '+lkD(l.entrada)+' · Check-out '+lkD(l.saida)+'<\/div><div class="mut">Vale até as '+lkHora(l.expira_em)+' (3 horas). Uso único.<\/div><\/div><input id="lk_u" readonly value="'+esc(u)+'" onclick="this.select()"><div class="acts"><button class="btn" onclick="lkCopy2()">Copiar link<\/button><a class="btn sec" style="text-decoration:none;text-align:center" href="'+w+'" target="_blank" rel="noopener">Enviar pelo WhatsApp<\/a><\/div><div class="acts"><button class="btn sec" onclick="lkSheet()">Voltar<\/button><button class="btn sec" style="color:#c0392b" onclick="lkDel(\''+l.id+'\')">Cancelar este link<\/button><\/div>';$('#modal').classList.add('show')}
 function lkCopy2(){var t=$('#lk_u'),ok=false;t.select();try{ok=document.execCommand('copy')}catch(e){}try{navigator.clipboard.writeText(t.value);ok=true}catch(e){}toast(ok?'Link copiado.':'Toque e segure no link para copiar.')}
 async function lkDel(id){var r=await SB.from('pre_links').delete().eq('id',id);if(r.error){toast(r.error.message);return}S.lnk=(S.lnk||[]).filter(function(x){return x.id!=id});lkSheet();toast('Link cancelado.')}
-var _bn10=banner;banner=function(){return '<div class="card" style="border-color:#2f6b3a;cursor:pointer" onclick="lkSheet()"><b style="color:#2f6b3a">🔗 Criar link para hóspede<\/b><br>Informe o valor total e o depósito de garantia e envie um link só dele.<\/div>'+_bn10()};
+var _bn10=banner;banner=function(){return '<div class="card" style="border-color:#2f6b3a;cursor:pointer" onclick="lkSheet()"><b style="color:#2f6b3a">🔗 Criar link para hóspede<\/b><br>Informe as datas, os quartos, o valor total e o depósito e envie um link só dele.<\/div>'+_bn10()};
 if(typeof preSheet=='function'){var _ps10=preSheet;preSheet=function(id){_ps10(id);var p=preOf(id);if(p&&p.valor_link!=null){try{$('#sheet').insertAdjacentHTML('afterbegin','<div class="card" style="border-color:#2f6b3a"><b style="color:#2f6b3a">Link individual<\/b><div class="mut">Valor total: <b>'+brl(+(p.valor_total||0))+'<\/b> · Depósito de garantia: <b>'+brl(+p.valor_link)+'<\/b><\/div><\/div>')}catch(e){}}}}
-APP_VER='Versão 17';
+/* ===== Versão 19: mais de um quarto para o mesmo hóspede (reserva com grupo de quartos) ===== */
+var XR=[],GSEEN={};
+function gcnt(a){var seen={},n=0;a.forEach(function(r){if(r.grp){var k=r.grp+'|'+(r.cancel?'c':(r.status||'reservada'));if(seen[k])return;seen[k]=1}n++});return n}
+
+function newUuid(){if(window.crypto&&crypto.randomUUID)return crypto.randomUUID();return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,function(c){var r=Math.random()*16|0;return (c=='x'?r:(r&3|8)).toString(16)})}
+function grpRows(r){if(!r)return [];if(!r.grp)return [r];var o=S.res.filter(function(x){return x.grp==r.grp});var ix=function(x){return S.rooms.map(function(q){return q.id}).indexOf(x.room)};return o.sort(function(a,b){return ix(a)-ix(b)})}
+function grpTag(r){var n=r&&r.grp?grpRows(r).length:1;return n>1?'<sup>×'+n+'<\/sup>':''}
+function grpSum(g){var s={t:0,p:0};g.forEach(function(x){s.t+=(+x.total||0)+ct(x);s.p+=(+x.paid||0)});return s}
+function busy(rm,a,b,ign){return S.res.filter(function(x){return !x.cancel&&x.room==rm&&x.in<b&&a<x.out&&(!ign||ign.indexOf(x.id)<0)})[0]}
+/* contagem e textos do dia contam uma reserva só (não um por quarto) */
+var _arr9=arr;arr=function(d,k){var seen={};return _arr9(d,k).filter(function(r){if(!r.grp)return true;if(seen[r.grp])return false;seen[r.grp]=1;return true})};
+nm=function(r){var g=grpRows(r);return r.guest.split(' ')[0]+' ('+g.map(function(x){return room(x.room).name}).join(' + ')+')'};
+/* cartão da lista de reservas: um cartão por reserva, com todos os quartos */
+var _rc9=rc;
+rc=function(r){if(r.grp){var k=r.grp+'|'+(r.cancel?'c':(r.status||'reservada'));if(GSEEN[k])return '';GSEEN[k]=1;var g=grpRows(r).filter(function(x){return !!x.cancel==!!r.cancel&&(x.status||'reservada')==(r.status||'reservada')});if(g.length>1)return rcG(g)}return _rc9(r)};
+var _ls9=list;list=function(){GSEEN={};return _ls9.apply(this,arguments)};
+function rcG(g){var r=g[0],w=waLink(r.phone),s=grpSum(g),ps={cancel:r.cancel,total:s.t,paid:s.p};
+return '<div class="card"><div class="row"><div onclick="edit(\''+r.id+'\')" style="flex:1;cursor:pointer"><b>'+esc(r.guest)+'<\/b> <span class="chip p1" style="font-size:11px">'+g.length+' quartos<\/span><div class="mut">'+br(r.in)+' a '+br(r.out)+' ('+nights(r.in,r.out)+' noites)<\/div><div class="src '+r.src+'">'+SRC[r.src]+'<\/div><\/div><div style="text-align:right"><b>'+brl(s.t)+'<\/b><br>'+chip(ps)+'<\/div><\/div>'
++'<div style="margin-top:8px">'+g.map(function(x){return '<div class="row" style="padding:6px 0;border-top:1px solid var(--bd);cursor:pointer" onclick="edit(\''+x.id+'\')"><span>'+esc(room(x.room).name)+(x.bed?' ('+esc(x.bed)+')':'')+'<\/span><span>'+brl((+x.total||0)+ct(x))+'<\/span><\/div>'}).join('')+'<\/div>'
++(r.phone?'<div class="mut" style="margin-top:6px">'+esc(r.phone)+(w?' · <a class="wa" href="'+w+'" target="_blank" rel="noopener">Abrir WhatsApp<\/a>':'')+'<\/div>':'')+'<\/div>'}
+/* formulário: quartos adicionais */
+var _of9=openForm;openForm=function(r){XR=[];_of9(r);var e=$('#err');if(e)e.insertAdjacentHTML('beforebegin','<div id="xr_box"><\/div>');xrDraw()};
+function xrOpt(i){var a=$('#f_in')?$('#f_in').value:'',b=$('#f_out')?$('#f_out').value:'',used=[+($('#f_room')||{}).value];XR.forEach(function(x,j){if(j!=i&&x.room)used.push(+x.room)});
+var ign=CURR&&CURR.grp?grpRows(CURR).map(function(x){return x.id}):[];if(CURR&&CURR.id)ign.push(CURR.id);
+return '<option value="">Escolher quarto<\/option>'+S.rooms.map(function(q){var c=a&&b&&b>a?busy(q.id,a,b,ign):null,u=used.indexOf(q.id)>-1;return '<option value="'+q.id+'"'+(XR[i].room==q.id?' selected':'')+((c||u)?' disabled':'')+'>'+esc(q.name)+(u?' (já escolhido)':c?' (ocupado: '+esc(c.guest.split(' ')[0])+')':'')+'<\/option>'}).join('')}
+function xrDraw(){var b=$('#xr_box');if(!b)return;var r=CURR||{},sib=r.id&&r.grp?grpRows(r).filter(function(x){return x.id!=r.id}):[],h='';
+if(sib.length)h+='<div class="card" style="margin:10px 0"><b>Reserva com '+(sib.length+1)+' quartos<\/b><div class="mut">Nome, telefone e datas valem para todos os quartos. Valor, pagamentos e gastos são de cada quarto.<\/div>'+sib.map(function(x){return '<button class="btn sec" style="margin:6px 6px 0 0" onclick="edit(\''+x.id+'\')">'+esc(room(x.room).name)+' · '+brl(x.total)+'<\/button>'}).join('')+'<\/div>';
+XR.forEach(function(x,i){h+='<div class="card" style="margin:10px 0;border-color:var(--pri)"><div class="row"><b>Quarto adicional '+(i+2)+'<\/b><button class="btn sec" style="padding:2px 10px" onclick="xrDel('+i+')">Remover<\/button><\/div>'
++'<label>Quarto<\/label><select id="xr_room_'+i+'" onchange="XR['+i+'].room=this.value;xrCalc()">'+xrOpt(i)+'<\/select>'
++'<label>Valor deste quarto (R$)<\/label><input id="xr_total_'+i+'" type="number" inputmode="decimal" min="0" value="'+esc(x.total)+'" placeholder="Automático" oninput="XR['+i+'].total=this.value;xrCalc()">'
++'<label>Configuração do quarto<\/label><select id="xr_bed_'+i+'" onchange="XR['+i+'].bed=this.value"><option value="">Não informado<\/option>'+BEDS.map(function(z){return '<option'+(z==x.bed?' selected':'')+'>'+z+'<\/option>'}).join('')+'<\/select><\/div>'});
+var tot=1+sib.length+XR.length;
+if(tot<S.rooms.length)h+='<div id="xr_ask"><\/div><button class="btn sec" style="width:100%;margin:8px 0" onclick="xrAsk()">+ Adicionar outro quarto para este hóspede<\/button>';
+h+='<div id="xr_sum" class="mut" style="margin-bottom:6px"><\/div>';b.innerHTML=h;
+var t=$('#f_total');if(t&&t.previousElementSibling)t.previousElementSibling.textContent=(XR.length||sib.length)?'Valor deste quarto (R$)':'Valor total (R$)';xrCalc()}
+function xrAsk(){var g=($('#f_guest').value||'').trim(),a=$('#xr_ask');if(!g){$('#err').textContent='Informe o nome do hóspede antes de adicionar outro quarto.';return}
+var r=CURR||{},sib=r.id&&r.grp?grpRows(r).length-1:0,n=2+sib+XR.length;
+a.innerHTML='<div class="card" style="border-color:#c0392b;margin:8px 0"><b style="color:#c0392b">Conferir antes de adicionar<\/b><p style="margin:6px 0">Você vai colocar <b>'+n+' quartos<\/b> para <b>'+esc(g)+'<\/b> na mesma reserva. Use quando é a mesma pessoa ou o mesmo grupo com mais de um quarto. Confirma?<\/p><div class="acts"><button class="btn" onclick="xrAdd()">Sim, é o mesmo hóspede<\/button><button class="btn sec" onclick="xrNo()">Não<\/button><\/div><\/div>'}
+function xrNo(){var a=$('#xr_ask');if(a)a.innerHTML=''}
+function xrAdd(){XR.push({room:'',total:'',bed:''});$('#err').textContent='';xrDraw()}
+function xrDel(i){XR.splice(i,1);xrDraw()}
+function xrTot(rm,tv,a,b){return tv===''||tv==null?(a&&b&&b>a&&rm?nights(a,b)*room(rm).price:0):(+tv||0)}
+function xrCalc(){var s=$('#xr_sum');if(!s)return;var a=$('#f_in').value,b=$('#f_out').value,r=CURR||{},sib=r.id&&r.grp?grpRows(r).filter(function(x){return x.id!=r.id}):[];
+XR.forEach(function(x,i){var e=$('#xr_room_'+i);if(e&&e.options&&e.options.length&&document.activeElement!==e)e.innerHTML=xrOpt(i)});
+if(!XR.length&&!sib.length){s.textContent='';return}
+var t=xrTot(+$('#f_room').value,$('#f_total').value,a,b)+XR.reduce(function(m,x){return m+xrTot(+x.room,x.total,a,b)},0)+sib.reduce(function(m,x){return m+(+x.total||0)},0);
+s.innerHTML='Total da reserva ('+(1+sib.length+XR.length)+' quartos): <b>'+brl(t)+'<\/b>'}
+var _cr9=calcRest;calcRest=function(){_cr9();if(!XR.length)return;xrCalc();var e=$('#f_rest');if(!e)return;var r=CURR||{},a=$('#f_in').value,b=$('#f_out').value,t=xrTot(+$('#f_room').value,$('#f_total').value,a,b)+XR.reduce(function(m,x){return m+xrTot(+x.room,x.total,a,b)},0),pay=+$('#f_paid').value||0;e.innerHTML=brl(Math.max(t+ct(r)-(+r.paid||0)-pay,0))};
+/* salvar: cria os outros quartos e repassa nome, telefone e datas aos quartos já ligados */
+var _sr9=saveRes;
+saveRes=function(id){var e=$('#err'),prev=id?fr(id):null,sib=prev&&prev.grp?grpRows(prev).filter(function(x){return x.id!=id}):[],
+a=$('#f_in').value,b=$('#f_out').value,rm=+$('#f_room').value,g=($('#f_guest').value||'').trim();
+if(XR.length){if(!g){e.textContent='Informe o nome do hóspede.';return}
+var used=[rm],ign=sib.map(function(x){return x.id}).concat(id?[id]:[]);
+for(var i=0;i<XR.length;i++){var x=XR[i],q=+x.room;if(!q){e.textContent='Escolha o quarto adicional '+(i+2)+'.';return}if(used.indexOf(q)>-1){e.textContent='O mesmo quarto foi escolhido duas vezes.';return}used.push(q);
+if(a&&b&&b>a){var c=busy(q,a,b,ign);if(c){e.textContent=room(q).name+' já está reservado para '+c.guest+' de '+br(c.in)+' a '+br(c.out)+'. Escolha outro quarto.';return}}}}
+if(sib.length&&a&&b&&b>a){for(var j=0;j<sib.length;j++){var s=sib[j],c2=S.res.filter(function(y){return y.id!=s.id&&!y.cancel&&y.room==s.room&&y.in<b&&a<y.out})[0];if(c2){e.textContent=room(s.room).name+' já está reservado para '+c2.guest+' de '+br(c2.in)+' a '+br(c2.out)+'. Não é possível mudar as datas dos '+(sib.length+1)+' quartos.';return}}}
+var ex=XR.slice(),n0=S.res.length,pv=+$('#f_paid').value||0,fp=$('#f_forma').value,paid0=prev?(+prev.paid||0):0;
+var _sv9=save;save=function(){};try{_sr9(id)}finally{save=_sv9}
+if($('#modal').classList.contains('show'))return;
+var sv=id?fr(id):(S.res.length>n0?S.res[S.res.length-1]:null);if(!sv)return;
+sib.forEach(function(s){s.guest=sv.guest;s.phone=sv.phone;s.email=sv.email;s.in=sv.in;s.out=sv.out;s.src=sv.src});
+if(ex.length){var gid=sv.grp||(sv.grp=newUuid()),over=0,due=Math.max(0,(+sv.total||0)+ct(sv)-paid0);
+if(pv>0&&pv>due+0.005&&due>0){over=Math.round((pv-due)*100)/100;var L=(sv.pgs||[]).slice().reverse().filter(function(p){return Math.abs(p.v-pv)<0.005&&p.f==fp})[0];if(L){L.v=Math.round(due*100)/100;pgSync(sv)}else over=0}
+ex.forEach(function(x){var q=+x.room,nr={id:newUuid(),room:q,guest:sv.guest,phone:sv.phone,email:sv.email,in:sv.in,out:sv.out,src:sv.src,total:xrTot(q,x.total,sv.in,sv.out),paid:0,notes:sv.notes,bid:'',bed:x.bed||'',status:sv.status||'reservada',cin:sv.cin,grp:gid,cons:[],pgs:[]};
+if(over>0.004){var m=Math.min(over,nr.total||over);nr.pgs.push({d:today(),v:Math.round(m*100)/100,f:fp});over=Math.round((over-m)*100)/100;pgSync(nr)}S.res.push(nr)});
+if(over>0.004){var lr=S.res[S.res.length-1];lr.pgs.push({d:today(),v:over,f:fp});pgSync(lr)}}
+XR=[];save();render();if(ex.length)toast('Reserva salva com '+(1+sib.length+ex.length)+' quartos.')};
+/* tela da estadia: barra com os quartos da reserva */
+var _sy9=stay;stay=function(id){_sy9(id);var r=fr(id);if(!r||!r.grp)return;var g=grpRows(r);if(g.length<2)return;var s=grpSum(g);
+var h='<div class="card" style="border-color:var(--pri)"><b>Reserva com '+g.length+' quartos<\/b><div class="mut">Cada quarto tem valor, gastos e pagamentos próprios. Toque para trocar de quarto.<\/div><div style="margin-top:6px">'+g.map(function(x){var st=x.status||'reservada';return '<button class="btn'+(x.id==id?'':' sec')+'" style="margin:4px 6px 0 0" onclick="stay(\''+x.id+'\')">'+esc(room(x.room).name)+' · '+brl((+x.total||0)+ct(x))+'<br><small>'+({reservada:'Reservada',hospedado:'Hospedado',encerrada:'Encerrada'})[st]+'<\/small><\/button>'}).join('')+'<\/div><div class="mut" style="margin-top:8px">Total da reserva: <b>'+brl(s.t)+'<\/b> · Pago: <b>'+brl(s.p)+'<\/b> · Falta: <b>'+brl(Math.max(s.t-s.p,0))+'<\/b><\/div><div class="mut">O check-in vale para todos os quartos. O check-out é feito em cada quarto.<\/div><\/div>';
+var sh=$('#sheet');if(sh)sh.insertAdjacentHTML('afterbegin',h)};
+var _sa9=stApply;stApply=function(id,s){var r=fr(id),sib=r&&r.grp?grpRows(r).filter(function(x){return x.id!=id}):[];_sa9(id,s);if(!sib.length)return;var ch=0;
+sib.forEach(function(x){var c=x.status||'reservada';if(s=='hospedado'&&c=='reservada'){x.status='hospedado';if(!x.cin)x.cin=new Date().toISOString();ch++}else if(s=='reservada'&&c=='hospedado'){x.status='reservada';x.cin=undefined;ch++}});
+if(ch){save();render();stay(id);toast('Situação aplicada aos '+(sib.length+1)+' quartos.')}};
+var _ad9=askDel;askDel=function(id){_ad9(id);var r=fr(id);if(!r||!r.grp)return;var n=grpRows(r).length;if(n<2)return;var a=$('#sheet .acts');
+if(a)a.insertAdjacentHTML('beforebegin','<div class="card" style="border-color:#c0392b"><b style="color:#c0392b">Atenção<\/b><br>Esta reserva tem '+n+' quartos. Só o quarto '+esc(room(r.room).name)+' será excluído. Os outros continuam.<\/div>')};
+
+
+/* ===== Versão 20: pré-reserva com mais de um quarto (quantidade vem do link) ===== */
+var _pcN=preCriar;
+preCriar=function(id){var p=preOf(id);if((+p.qtd_quartos||1)>1)return preCriarN(id);_pcN(id);if(p.valor_total&&$('#pc_t'))$('#pc_t').value=p.valor_total};
+function preFree(p){return S.rooms.filter(function(q){return !S.res.some(function(x){return !x.cancel&&x.room==q.id&&x.in<p.saida&&p.entrada<x.out})})}
+function preCriarN(id){var p=preOf(id),N=+p.qtd_quartos||1,n=nights(p.entrada,p.saida),free=preFree(p),h='',vt=+p.valor_total||0,each=vt?Math.floor(vt/N*100)/100:0;
+h+='<h2>Criar reserva para '+esc(p.nome)+'<\/h2><div class="mut">'+br(p.entrada)+' a '+br(p.saida)+' ('+n+' noites) · <b>'+N+' quartos<\/b><\/div>';
+if(free.length<N)h+='<div class="card" style="border-color:#c0392b"><b style="color:#c0392b">Atenção<\/b><br>Só há '+free.length+' quarto(s) livre(s) nessas datas, e o link pede '+N+'.<\/div>';
+if(vt)h+='<p class="mut">Valor total combinado no link: <b>'+brl(vt)+'<\/b>. Foi dividido entre os quartos. Ajuste se quiser.<\/p>';
+for(var i=0;i<N;i++){var def=vt?(i==N-1?Math.round((vt-each*(N-1))*100)/100:each):(free[i]?free[i].price*n:'');
+h+='<div class="card" style="margin:8px 0"><b>Quarto '+(i+1)+'<\/b><label>Quarto livre nessas datas<\/label><select id="pc_q'+i+'" onchange="prnSum()">'+(free.length?free.map(function(q,k){return '<option value="'+q.id+'"'+(k==i?' selected':'')+'>'+esc(q.name)+' ('+esc(q.type||'')+', '+brl(q.price)+' por noite)<\/option>'}).join(''):'<option value="">Nenhum quarto livre<\/option>')+'<\/select><label>Valor deste quarto (R$)<\/label><input id="pc_t'+i+'" type="number" inputmode="decimal" step="0.01" value="'+def+'" oninput="prnSum()"><\/div>'}
+h+='<div id="pc_sum" class="mut" style="margin:6px 0"><\/div><div class="g2"><div><label>Pagamento recebido (R$)<\/label><input id="pc_p" type="number" inputmode="decimal" step="0.01" value="'+(p.pagamento_conferido?(p.valor_conferido||p.deposito_valor||''):'')+'"><\/div><div><label>Forma do pagamento<\/label><select id="pc_f">'+FP+'<\/select><\/div><\/div><p class="mut" style="font-size:12.5px">Só informe o pagamento se você já conferiu o comprovante. Ele entra no primeiro quarto e passa para o próximo se for maior que o valor dele.<\/p><div class="err" id="pc_m"><\/div><div class="acts"><button class="btn" onclick="preCriarDoN(\''+id+'\')">Criar reserva<\/button><button class="btn sec" onclick="preSheet(\''+id+'\')">Voltar<\/button><\/div>';
+$('#sheet').innerHTML=h;$('#modal').classList.add('show');prnSum()}
+function prnSum(){var s=$('#pc_sum');if(!s)return;var t=0,i=0;while($('#pc_t'+i)){t+=+$('#pc_t'+i).value||0;i++}s.innerHTML='Total da reserva ('+i+' quartos): <b>'+brl(t)+'<\/b>'}
+async function preCriarDoN(id){var p=preOf(id),N=+p.qtd_quartos||1,m=$('#pc_m'),pg=+$('#pc_p').value||0,f=$('#pc_f').value,Q=[],i;
+for(i=0;i<N;i++){var q=+$('#pc_q'+i).value,t=+$('#pc_t'+i).value;if(!q){m.textContent='Escolha o quarto '+(i+1)+'.';return}if(Q.some(function(x){return x.q==q})){m.textContent='O mesmo quarto foi escolhido duas vezes.';return}
+if(!(t>0)){m.textContent='Informe o valor do quarto '+(i+1)+'.';return}
+if(S.res.some(function(x){return !x.cancel&&x.room==q&&x.in<p.saida&&p.entrada<x.out})){m.textContent=room(q).name+' acabou de ser ocupado nessas datas.';return}Q.push({q:q,t:t})}
+var nt=['Pré-reserva pelo link: '+pdesc(p)+'.'];if(p.chegada)nt.push('Chegada prevista: '+p.chegada+'.');if(p.obs)nt.push(p.obs);
+var gid=newUuid(),bed=(p.quarto_pref&&BEDS.indexOf(p.quarto_pref)>-1)?p.quarto_pref:'',left=pg,R=[];
+Q.forEach(function(x){var r={id:newUuid(),grp:gid,room:x.q,guest:p.nome,phone:p.telefone,email:p.email||'',in:p.entrada,out:p.saida,src:'direta',total:x.t,paid:0,notes:nt.join('\n'),bid:'',status:'reservada',bed:bed,cons:[],pgs:[]};
+if(left>0.004){var a=Math.min(left,x.t);if(R.length==Q.length-1)a=left;rec(r,Math.round(a*100)/100,f);left=Math.round((left-a)*100)/100}R.push(r)});
+R.forEach(function(r){S.res.push(r)});save();m.textContent='Criando a reserva...';await waitSync();
+var upd={status:'confirmada',reserva_id:R[0].id,atendida_em:new Date().toISOString(),atendida_por:ME.id};if(pg>0){upd.pagamento_conferido=true;upd.valor_conferido=pg}
+var u=await SB.from('pre_reservas').update(upd).eq('id',id);if(u.error)toast(u.error.message);else Object.assign(p,upd);
+for(var k=0,A=preAnx(id);k<A.length;k++){try{var s=await SB.storage.from(PBK).createSignedUrl(A[k].caminho,120),b=await (await fetch(s.data.signedUrl)).blob();await anxSend(R[0].id,new File([b],A[k].nome,{type:A[k].tipo||b.type}))}catch(e){}}
+render();preConfirma(id)}
+var _pcf9=preConfirma;preConfirma=function(id){_pcf9(id);var p=preOf(id),r=p&&fr(p.reserva_id);if(!r||!r.grp)return;var g=grpRows(r),s=grpSum(g),saldo=Math.max(0,s.t-s.p),
+t='Olá, '+pnome(r.guest)+'! Sua reserva na Pousada Uai está confirmada.\nEntrada: '+dbr(r.in)+'\nSaída: '+dbr(r.out)+'\nQuartos: '+g.map(function(x){return room(x.room).name}).join(', ')+'\nValor total: '+brl(s.t)+'\nJá recebemos: '+brl(s.p)+(saldo>0?'\nSaldo a pagar: '+brl(saldo):'')+'\nQualquer dúvida é só responder esta mensagem. Será um prazer receber você!',m=$('#pc_msg');if(m){m.value=t;preWaUp(id)}};
+var _ps20=preSheet;preSheet=function(id){_ps20(id);var p=preOf(id);if(p&&(+p.qtd_quartos||1)>1){try{$('#sheet').insertAdjacentHTML('afterbegin','<div class="card" style="border-color:var(--pri)"><b>Quartos pedidos no link: '+p.qtd_quartos+'<\/b><\/div>')}catch(e){}}};
+
+
+APP_VER='Versão 20';
 
 initV2();
 render();
