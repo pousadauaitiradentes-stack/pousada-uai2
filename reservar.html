@@ -51,18 +51,21 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 <label for="nome">Nome completo</label><input id="nome" autocomplete="name" maxlength="100">
 <label for="tel">WhatsApp com DDD</label><input id="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="(32) 90000-0000" maxlength="20">
 <label for="email">E-mail (opcional)</label><input id="email" type="email" autocomplete="email" maxlength="120">
-<label for="doc">CPF ou documento (para a ficha de hospedagem)</label><input id="doc" inputmode="numeric" maxlength="30">
+<label for="cpf" id="cpf_l">CPF (para a ficha de hospedagem)</label><input id="cpf" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="000.000.000-00"><div id="cpf_n" style="font-size:12px;margin-top:3px"></div>
+<label for="doc">Outro documento (RG ou passaporte, opcional)</label><input id="doc" maxlength="30">
 <div class="g2"><div><label for="ent">Entrada</label><input id="ent" type="date"></div><div><label for="sai">Saída</label><input id="sai" type="date"></div></div><div id="dt_n" style="font-size:12px;margin:-4px 0 6px"></div>
 <div class="g2"><div><label for="ad">Adultos</label><input id="ad" type="number" min="1" max="20" value="2" inputmode="numeric"></div><div><label for="cr">Crianças</label><input id="cr" type="number" min="0" max="20" value="0" inputmode="numeric"></div></div>
 <div class="g2"><div><label for="che">Horário previsto de chegada</label><input id="che" type="time"></div><div><label for="qp">Tipo de quarto</label><select id="qp"><option>Tanto faz</option><option>Casal</option><option>Triplo</option></select></div></div>
 <label for="obs">Observações (opcional)</label><textarea id="obs" rows="3" maxlength="500" placeholder="Alguma necessidade ou pedido especial?"></textarea>
 
+<div id="sec_dep">
 <h1 style="margin-top:18px;font-size:18px">Depósito</h1>
 <div id="vt_n" class="box" hidden style="margin:6px 0"></div>
 <div class="g2"><div><label for="dv">Depósito de garantia (R$)</label><input id="dv" type="number" inputmode="decimal" step="0.01" min="0"><div id="dv_n" style="font-size:12px;margin-top:4px"></div></div><div><label for="dd">Data do depósito</label><input id="dd" type="date"></div></div>
 <label for="arq">Comprovante do depósito (PDF ou imagem)</label>
 <input id="arq" type="file" accept="application/pdf,image/*" multiple>
 <div class="files" id="arq_l">Até 3 arquivos de 8 MB cada.</div>
+</div>
 
 <h1 style="margin-top:18px;font-size:18px">Política de cancelamento</h1>
 <div class="pol" id="pol" tabindex="0">
@@ -93,6 +96,8 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 <script>
 var URL_DB='https://rwcfqfxqlhrrbphzispc.supabase.co',KEY='sb_publishable_SaCsNWugj6PHiBJcBLuwgQ_oroUS9H3';
 function $(i){return document.getElementById(i)}
+var PRES=false;
+function cpfOk(d){d=String(d).replace(/\D/g,'');if(d.length!=11||/^(\d)\1{10}$/.test(d))return false;for(var t=9;t<11;t++){var s=0;for(var i=0;i<t;i++)s+=d[i]*(t+1-i);var v=(s*10)%11%10;if(v!=d[t])return false}return true}
 function show(id){['carregando','invalido','form','pronto'].forEach(function(k){$(k).hidden=k!=id})}
 var Q=new URLSearchParams(location.search),K=Q.get('k')||'',C=Q.get('c')||'',VL=null,sb=null;
 function hoje(){var d=new Date(Date.now()-new Date().getTimezoneOffset()*6e4);return d.toISOString().slice(0,10)}
@@ -114,11 +119,13 @@ async function init(){
     if(r.data.expira){var off=r.data.agora?Date.now()-new Date(r.data.agora).getTime():0,fim=new Date(r.data.expira).getTime(),cd=$('cd');cd.hidden=false;
       var tick=function(){var s=Math.floor((fim-(Date.now()-off))/1000);if(s<=0){clearInterval(tm);$('invalido_msg').textContent='O tempo deste link terminou. Peça um novo link à pousada.';show('invalido');return}
         var h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60,p=function(n){return (n<10?'0':'')+n};cd.textContent='⏱ Este link vale por mais '+p(h)+':'+p(m)+':'+p(x);cd.style.color=s<600?'#c0392b':''},tm=setInterval(tick,1000);tick()}
+    if(r.data.tipo=='presencial'){PRES=true;$('sec_dep').hidden=true;document.querySelector('#form h1').textContent='Ficha de hospedagem';document.querySelector('#form h1+p').textContent='Preencha seus dados para a recepção. Sua hospedagem já está sendo feita pela pousada.';$('enviar').textContent='Enviar ficha';$('pronto').querySelector('h1').textContent='Recebemos sua ficha';$('pronto').querySelector('p+p').textContent='A recepção vai conferir seus dados. Pode fechar esta página.';$('cpf_l').textContent='CPF (obrigatório)'}
     if(r.data.nome)$('nome').value=r.data.nome;if(r.data.telefone)$('tel').value=r.data.telefone}
   if(r.error){$('invalido_msg').textContent=r.error.message||'Link inválido.';show('invalido');return}
   $('inst').textContent=r.data.instrucoes||'';
   if(!C){$('ent').min=hoje();$('sai').min=hoje()}$('dd').max=hoje();
   show('form')}
+$('cpf').addEventListener('input',function(){var d=this.value.replace(/\D/g,'').slice(0,11),m=d;if(d.length>9)m=d.slice(0,3)+'.'+d.slice(3,6)+'.'+d.slice(6,9)+'-'+d.slice(9);else if(d.length>6)m=d.slice(0,3)+'.'+d.slice(3,6)+'.'+d.slice(6);else if(d.length>3)m=d.slice(0,3)+'.'+d.slice(3);this.value=m;var n=$('cpf_n');n.textContent=d.length==11?(cpfOk(d)?'':'CPF inválido, confira os números.'):'';n.style.color='#c0392b'});
 $('arq').addEventListener('change',function(){var L=[].slice.call(this.files||[]);
   $('arq_l').textContent=L.length?L.map(function(f){return f.name}).join(', '):'Até 3 arquivos de 8 MB cada.'});
 $('ent').addEventListener('change',function(){if($('ent').value){var d=new Date($('ent').value+'T12:00:00');d.setDate(d.getDate()+1);$('sai').min=d.toISOString().slice(0,10);if($('sai').value&&$('sai').value<=$('ent').value)$('sai').value=''}});
@@ -130,14 +137,15 @@ $('form').addEventListener('submit',async function(ev){ev.preventDefault();erro(
   if(ent<hoje())return erro('A entrada não pode ser no passado.');
   if(sai<=ent)return erro('A saída precisa ser depois da entrada.');
   if(!(+$('ad').value>=1))return erro('Informe ao menos 1 adulto.');
-  if(!fs.length)return erro('Anexe o comprovante do depósito.');
+  var cp=$('cpf').value.replace(/\D/g,'');if(PRES&&!cp)return erro('Informe o CPF.');if(cp&&!cpfOk(cp))return erro('Confira o CPF: ele não parece válido.');
+  if(!PRES&&!fs.length)return erro('Anexe o comprovante do depósito.');
   if(fs.length>3)return erro('Anexe no máximo 3 arquivos.');
   for(var i=0;i<fs.length;i++){if(fs[i].size>25*1048576)return erro('O arquivo '+fs[i].name+' é grande demais.')}
   if(!$('pol_ok').checked)return erro('Para continuar, marque que você concorda com a política de cancelamento.');
   if(!$('ok').checked)return erro('Marque a autorização de uso dos dados.');
   var b=$('enviar');b.disabled=true;b.textContent='Enviando...';
   try{
-    var args={p:{nome:nome,telefone:tel,email:$('email').value.trim(),documento:$('doc').value.trim(),entrada:ent,saida:sai,adultos:$('ad').value,criancas:$('cr').value,chegada:$('che').value,quarto_pref:$('qp').value,obs:('[Concordou com a política de cancelamento em '+new Date().toLocaleString('pt-BR')+'] '+$('obs').value.trim()).slice(0,600),dep_valor:$('dv').value,dep_data:$('dd').value,aceite:true,website:$('website').value}};if(C)args.p_codigo=C;else args.p_token=K;
+    var args={p:{nome:nome,telefone:tel,email:$('email').value.trim(),documento:$('doc').value.trim(),cpf:cp,entrada:ent,saida:sai,adultos:$('ad').value,criancas:$('cr').value,chegada:$('che').value,quarto_pref:$('qp').value,obs:('[Concordou com a política de cancelamento em '+new Date().toLocaleString('pt-BR')+'] '+$('obs').value.trim()).slice(0,600),dep_valor:$('dv').value,dep_data:$('dd').value,aceite:true,website:$('website').value}};if(C)args.p_codigo=C;else args.p_token=K;
     var r=await sb.rpc(C?'uai_pre_reserva_link':'uai_pre_reserva',args);
     if(r.error)throw new Error(r.error.message);
     var id=r.data,falhas=[];
@@ -151,8 +159,8 @@ $('form').addEventListener('submit',async function(ev){ev.preventDefault();erro(
         var an=await sb.rpc(C?'uai_pre_anexo_link':'uai_pre_anexo',{p_token:C?undefined:K,p_codigo:C||undefined,p_id:id,p_caminho:path,p_nome:fs[j].name,p_tipo:tipo,p_tamanho:blob.size});if(an.error)throw an.error;
       }catch(e2){falhas.push(fs[j].name)}
     }
-    var m='Enviado para o WhatsApp '+$('tel').value+'.';
-    $('pronto_msg').textContent=falhas.length?'Seus dados chegaram, mas não consegui enviar: '+falhas.join(', ')+'. Mande esse comprovante pelo WhatsApp da pousada.':'Seus dados e o comprovante chegaram.';
+    var m='';
+    $('pronto_msg').textContent=PRES?'Seus dados chegaram à recepção.':falhas.length?'Seus dados chegaram, mas não consegui enviar: '+falhas.join(', ')+'. Mande esse comprovante pelo WhatsApp da pousada.':'Seus dados e o comprovante chegaram.';
     show('pronto');window.scrollTo(0,0)
   }catch(e){erro(e.message||'Não foi possível enviar. Tente de novo.');b.disabled=false;b.textContent='Enviar pré-reserva'}
 });
