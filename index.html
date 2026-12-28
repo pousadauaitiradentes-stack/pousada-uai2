@@ -1108,7 +1108,7 @@ async function preCriarDo(id){var p=preOf(id),q=+$('#pc_q').value,t=+$('#pc_t').
 if(!q){m.textContent='Escolha um quarto livre.';return}if(!(t>0)){m.textContent='Informe o valor total.';return}
 if(S.res.some(function(x){return !x.cancel&&x.room==q&&x.in<p.saida&&p.entrada<x.out})){m.textContent='Esse quarto acabou de ser ocupado nessas datas.';return}
 var nt=['Pré-reserva pelo link: '+pdesc(p)+'.'];if(p.chegada)nt.push('Chegada prevista: '+p.chegada+'.');if(p.obs)nt.push(p.obs);
-var r={id:crypto.randomUUID(),room:q,guest:p.nome,phone:p.telefone,email:p.email||'',in:p.entrada,out:p.saida,src:'direta',total:t,paid:0,notes:nt.join('\n'),bid:'',status:'reservada',bed:(p.quarto_pref&&p.quarto_pref!='Tanto faz')?p.quarto_pref:'',cons:[],pgs:[]};
+var r={id:crypto.randomUUID(),room:q,guest:p.nome,cpf:preCpf(p),phone:p.telefone,email:p.email||'',in:p.entrada,out:p.saida,src:'direta',total:t,paid:0,notes:nt.join('\n'),bid:'',status:'reservada',bed:(p.quarto_pref&&p.quarto_pref!='Tanto faz')?p.quarto_pref:'',cons:[],pgs:[]};
 if(pg>0)rec(r,pg,f);S.res.push(r);save();m.textContent='Criando a reserva...';await waitSync();
 var upd={status:'confirmada',reserva_id:r.id,atendida_em:new Date().toISOString(),atendida_por:ME.id};if(pg>0){upd.pagamento_conferido=true;upd.valor_conferido=pg}
 var u=await SB.from('pre_reservas').update(upd).eq('id',id);if(u.error)toast(u.error.message);else Object.assign(p,upd);
@@ -1198,7 +1198,7 @@ function lkUrl(l){return location.origin+location.pathname.replace(/[^/]*$/,'')+
 function lkD(d){return d?String(d).split('-').reverse().join('/'):'-'}
 function lkHora(d){try{return new Date(d).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}catch(e){return ''}}
 function lkSt(l){return l.usado_em?['Preenchido','var(--ok)']:(new Date(l.expira_em)<new Date()?['Vencido','var(--mut)']:['Aguardando até '+lkHora(l.expira_em),'#b8730a'])}
-function lkSheet(){var L=(S.lnk||[]).slice().sort(function(a,b){return String(b.criado_em).localeCompare(String(a.criado_em))}).slice(0,12);
+function lkSheet(){var L=(S.lnk||[]).slice().filter(function(l){return l.tipo!='presencial'}).sort(function(a,b){return String(b.criado_em).localeCompare(String(a.criado_em))}).slice(0,12);
 $('#sheet').innerHTML='<h2>🔗 Link para um hóspede<\/h2><p class="mut">Informe as datas, a quantidade de quartos, o valor total e o depósito de garantia. O hóspede recebe um link só dele, com esse valor travado: ele não consegue mudar. Só preenche os dados e anexa o comprovante. O link vale por 3 horas e só pode ser usado uma vez.<\/p>'
 +'<label>Valor total da reserva (R$)<\/label><input id="lk_tt" type="number" inputmode="decimal" step="0.01" min="0" placeholder="Ex.: 900,00">'
 +'<label>Depósito de garantia (R$)<\/label><input id="lk_v" type="number" inputmode="decimal" step="0.01" min="0" placeholder="Ex.: 300,00">'
@@ -1319,7 +1319,7 @@ if(!(t>0)){m.textContent='Informe o valor do quarto '+(i+1)+'.';return}
 if(S.res.some(function(x){return !x.cancel&&x.room==q&&x.in<p.saida&&p.entrada<x.out})){m.textContent=room(q).name+' acabou de ser ocupado nessas datas.';return}Q.push({q:q,t:t})}
 var nt=['Pré-reserva pelo link: '+pdesc(p)+'.'];if(p.chegada)nt.push('Chegada prevista: '+p.chegada+'.');if(p.obs)nt.push(p.obs);
 var gid=newUuid(),bed=(p.quarto_pref&&BEDS.indexOf(p.quarto_pref)>-1)?p.quarto_pref:'',left=pg,R=[];
-Q.forEach(function(x){var r={id:newUuid(),grp:gid,room:x.q,guest:p.nome,phone:p.telefone,email:p.email||'',in:p.entrada,out:p.saida,src:'direta',total:x.t,paid:0,notes:nt.join('\n'),bid:'',status:'reservada',bed:bed,cons:[],pgs:[]};
+Q.forEach(function(x){var r={id:newUuid(),grp:gid,room:x.q,guest:p.nome,cpf:preCpf(p),phone:p.telefone,email:p.email||'',in:p.entrada,out:p.saida,src:'direta',total:x.t,paid:0,notes:nt.join('\n'),bid:'',status:'reservada',bed:bed,cons:[],pgs:[]};
 if(left>0.004){var a=Math.min(left,x.t);if(R.length==Q.length-1)a=left;rec(r,Math.round(a*100)/100,f);left=Math.round((left-a)*100)/100}R.push(r)});
 R.forEach(function(r){S.res.push(r)});save();m.textContent='Criando a reserva...';await waitSync();
 var upd={status:'confirmada',reserva_id:R[0].id,atendida_em:new Date().toISOString(),atendida_por:ME.id};if(pg>0){upd.pagamento_conferido=true;upd.valor_conferido=pg}
@@ -1337,7 +1337,7 @@ if(a)a.insertAdjacentHTML('beforebegin','<button class="btn sec" style="width:10
 function stAddRoom(id){var r=fr(id);if(!r)return;openForm(r);setTimeout(function(){var b=$('#xr_box');if(b&&b.scrollIntoView)b.scrollIntoView();xrAsk()},0)}
 function lkVivo(l){return l.usado_em||new Date(l.expira_em)>new Date()}
 var _lk21=lkSheet;lkSheet=function(){S.lnk=(S.lnk||[]).filter(lkVivo);_lk21();
-var rows=document.querySelectorAll('#sheet .row[style*="border-top"]');var L=(S.lnk||[]).slice().sort(function(a,b){return String(b.criado_em).localeCompare(String(a.criado_em))}).slice(0,12);
+var rows=document.querySelectorAll('#sheet .row[style*="border-top"]');var L=(S.lnk||[]).slice().filter(function(l){return l.tipo!='presencial'}).sort(function(a,b){return String(b.criado_em).localeCompare(String(a.criado_em))}).slice(0,12);
 rows.forEach(function(rw,i){var l=L[i];if(!l||l.usado_em)return;rw.insertAdjacentHTML('beforeend','<button class="btn sec" style="color:#c0392b;margin-left:6px" onclick="lkDelAsk(\''+l.id+'\')">Excluir<\/button>')});
 try{SB.rpc('uai_limpar_links').then(function(){},function(){})}catch(e){}};
 function lkDelAsk(id){var l=(S.lnk||[]).filter(function(x){return x.id==id})[0];if(!l)return;$('#sheet').innerHTML='<h2>Excluir este link?<\/h2><div class="card"><b>'+brl(+(l.valor_total||l.valor))+'<\/b> '+esc(l.nome||'')+'<div class="mut">O hóspede não conseguirá mais abrir este link.<\/div><\/div><div class="acts"><button class="btn" style="background:#c0392b" onclick="lkDel(\''+id+'\')">Sim, excluir<\/button><button class="btn sec" onclick="lkSheet()">Não<\/button><\/div>'}
@@ -1370,7 +1370,95 @@ var h='<div class="card"><b>Valor de cada quarto<\/b>'+qTab(it,pg)+'<\/div>',bar
 
 
 var _cr22=calcRest;calcRest=function(){_cr22();if(!XR.length)xrCalc()};
-APP_VER='Versão 22';
+/* Gerador de QR code (nível M, modo bytes, versões 1 a 10) */
+function qrMatrix(text){
+var ECC=[0,10,16,26,18,24,16,18,22,22,26],NB=[0,1,1,1,2,2,4,4,4,5,5];
+var bytes=[];var u=unescape(encodeURIComponent(text));for(var q=0;q<u.length;q++)bytes.push(u.charCodeAt(q));
+function raw(v){var r=(16*v+128)*v+64;if(v>=2){var n=Math.floor(v/7)+2;r-=(25*n-10)*n-55;if(v>=7)r-=36}return r}
+var ver=0,cap;for(var v=1;v<=10;v++){cap=Math.floor(raw(v)/8)-ECC[v]*NB[v];var need=4+(v<=9?8:16)+bytes.length*8;if(Math.ceil(need/8)<=cap){ver=v;break}}
+if(!ver)throw new Error('Texto longo demais para o QR');
+var bits=[];function put(val,n){for(var i=n-1;i>=0;i--)bits.push((val>>>i)&1)}
+put(4,4);put(bytes.length,ver<=9?8:16);bytes.forEach(function(b){put(b,8)});
+var capBits=cap*8;put(0,Math.min(4,capBits-bits.length));while(bits.length%8)bits.push(0);
+var data=[];for(var i=0;i<bits.length;i+=8){var x=0;for(var j=0;j<8;j++)x=x*2+bits[i+j];data.push(x)}
+for(var pad=0xEC;data.length<cap;pad^=0xEC^0x11)data.push(pad);
+function mul(x,y){var z=0;for(var i=7;i>=0;i--){z=(z<<1)^((z>>>7)*0x11D);z^=((y>>>i)&1)*x}return z&255}
+function div(d){var r=[];for(var i=0;i<d-1;i++)r.push(0);r.push(1);var root=1;for(var i=0;i<d;i++){for(var j=0;j<d;j++){r[j]=mul(r[j],root);if(j+1<d)r[j]^=r[j+1]}root=mul(root,2)}return r}
+function rem(dat,dv){var r=dv.map(function(){return 0});dat.forEach(function(b){var f=b^r.shift();r.push(0);dv.forEach(function(c,i){r[i]^=mul(c,f)})});return r}
+var nb=NB[ver],eb=ECC[ver],rc=Math.floor(raw(ver)/8),ns=nb-rc%nb,sl=Math.floor(rc/nb),dv=div(eb),blocks=[],k=0;
+for(var i=0;i<nb;i++){var dat=data.slice(k,k+sl-eb+(i<ns?0:1));k+=dat.length;var e=rem(dat,dv);if(i<ns)dat.push(0);blocks.push(dat.concat(e))}
+var all=[];for(var i=0;i<blocks[0].length;i++)blocks.forEach(function(b,j){if(i!=sl-eb||j>=ns)all.push(b[i])});
+var size=ver*4+17,M=[],F=[];for(var y=0;y<size;y++){M.push([]);F.push([]);for(var x=0;x<size;x++){M[y].push(false);F[y].push(false)}}
+function sf(x,y,d){M[y][x]=!!d;F[y][x]=true}
+for(var i=0;i<size;i++){sf(6,i,i%2==0);sf(i,6,i%2==0)}
+function finder(cx,cy){for(var dy=-4;dy<=4;dy++)for(var dx=-4;dx<=4;dx++){var d=Math.max(Math.abs(dx),Math.abs(dy)),xx=cx+dx,yy=cy+dy;if(xx>=0&&xx<size&&yy>=0&&yy<size)sf(xx,yy,d!=2&&d!=4)}}
+finder(3,3);finder(size-4,3);finder(3,size-4);
+var ap=[];if(ver>1){var na=Math.floor(ver/7)+2,st=Math.ceil((ver*4+4)/(na*2-2))*2;ap=[6];for(var p=size-7;ap.length<na;p-=st)ap.splice(1,0,p)}
+for(var i=0;i<ap.length;i++)for(var j=0;j<ap.length;j++){if((i==0&&j==0)||(i==0&&j==ap.length-1)||(i==ap.length-1&&j==0))continue;for(var dy=-2;dy<=2;dy++)for(var dx=-2;dx<=2;dx++)sf(ap[i]+dx,ap[j]+dy,Math.max(Math.abs(dx),Math.abs(dy))!=1)}
+function gb(x,i){return ((x>>>i)&1)!=0}
+function fmt(mask){var d=mask,r=d;for(var i=0;i<10;i++)r=(r<<1)^((r>>>9)*0x537);var b=((d<<10)|r)^0x5412;
+for(var i=0;i<=5;i++)sf(8,i,gb(b,i));sf(8,7,gb(b,6));sf(8,8,gb(b,7));sf(7,8,gb(b,8));for(var i=9;i<15;i++)sf(14-i,8,gb(b,i));
+for(var i=0;i<8;i++)sf(size-1-i,8,gb(b,i));for(var i=8;i<15;i++)sf(8,size-15+i,gb(b,i));sf(8,size-8,true)}
+fmt(0);
+if(ver>=7){var r=ver;for(var i=0;i<12;i++)r=(r<<1)^((r>>>11)*0x1F25);var vb=(ver<<12)|r;for(var i=0;i<18;i++){var c=gb(vb,i),a=size-11+i%3,b2=Math.floor(i/3);sf(a,b2,c);sf(b2,a,c)}}
+var bi=0;for(var right=size-1;right>=1;right-=2){if(right==6)right=5;for(var vert=0;vert<size;vert++)for(var j=0;j<2;j++){var x=right-j,up=((right+1)&2)==0,y=up?size-1-vert:vert;if(!F[y][x]&&bi<all.length*8){M[y][x]=gb(all[bi>>>3],7-(bi&7));bi++}}}
+function mk(m,x,y){switch(m){case 0:return (x+y)%2==0;case 1:return y%2==0;case 2:return x%3==0;case 3:return (x+y)%3==0;case 4:return (Math.floor(x/3)+Math.floor(y/2))%2==0;case 5:return x*y%2+x*y%3==0;case 6:return (x*y%2+x*y%3)%2==0;default:return ((x+y)%2+x*y%3)%2==0}}
+function applyMask(m){for(var y=0;y<size;y++)for(var x=0;x<size;x++)if(!F[y][x]&&mk(m,x,y))M[y][x]=!M[y][x]}
+function pen(){var s=0,dark=0;for(var y=0;y<size;y++){var run=1;for(var x=0;x<size;x++){if(M[y][x])dark++;if(x>0&&M[y][x]==M[y][x-1]){run++;if(run==5)s+=3;else if(run>5)s++}else run=1}}
+for(var x=0;x<size;x++){var run=1;for(var y=1;y<size;y++){if(M[y][x]==M[y-1][x]){run++;if(run==5)s+=3;else if(run>5)s++}else run=1}}
+for(var y=0;y<size-1;y++)for(var x=0;x<size-1;x++){var c=M[y][x];if(c==M[y][x+1]&&c==M[y+1][x]&&c==M[y+1][x+1])s+=3}
+var t=size*size,kk=Math.ceil(Math.abs(dark*20-t*10)/t)-1;s+=kk*10;return s}
+var best=0,bp=1e9;for(var m=0;m<8;m++){applyMask(m);fmt(m);var p=pen();if(p<bp){bp=p;best=m}applyMask(m)}
+applyMask(best);fmt(best);return M}
+function qrDraw(canvas,text,px){var M=qrMatrix(text),n=M.length,q=4,s=px||6;canvas.width=canvas.height=(n+q*2)*s;var c=canvas.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,canvas.width,canvas.height);c.fillStyle='#000';for(var y=0;y<n;y++)for(var x=0;x<n;x++)if(M[y][x])c.fillRect((x+q)*s,(y+q)*s,s,s)}
+
+/* ===== Versão 23: CPF nas reservas e QR code para preenchimento presencial ===== */
+function cpfDig(s){return String(s||'').replace(/\D/g,'')}
+function cpfOk(s){var d=cpfDig(s);if(d.length!=11||/^(\d)\1{10}$/.test(d))return false;for(var t=9;t<11;t++){var q=0;for(var i=0;i<t;i++)q+=d[i]*(t+1-i);if((q*10)%11%10!=d[t])return false}return true}
+function cpfMask(s){var d=cpfDig(s).slice(0,11);if(d.length>9)return d.slice(0,3)+'.'+d.slice(3,6)+'.'+d.slice(6,9)+'-'+d.slice(9);if(d.length>6)return d.slice(0,3)+'.'+d.slice(3,6)+'.'+d.slice(6);if(d.length>3)return d.slice(0,3)+'.'+d.slice(3);return d}
+function cpfIn(el,nid){el.value=cpfMask(el.value);var n=$('#'+nid),d=cpfDig(el.value);if(n)n.textContent=d.length==11&&!cpfOk(d)?'CPF inválido, confira os números.':''}
+function cpfFld(id,nid,val){return '<label>CPF<\/label><input id="'+id+'" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="000.000.000-00" value="'+esc(cpfMask(val))+'" oninput="cpfIn(this,\''+nid+'\')"><div id="'+nid+'" style="font-size:12.5px;color:#c0392b;min-height:4px"><\/div>'}
+function preCpf(p){var d=cpfDig(p.cpf);if(d)return d;d=cpfDig(p.documento);return d.length==11&&cpfOk(d)?d:''}
+var _mr23=mapRes;mapRes=function(r,C,P){var o=_mr23(r,C,P);o.cpf=r.cpf||'';o.cpf0=!!r.cpf;return o};
+var _tr23=toRow;toRow=function(r){var o=_tr23(r);if(r.cpf||r.cpf0)o.cpf=r.cpf||null;return o};
+var _of23=openForm;openForm=function(r){_of23(r);var ph=$('#f_phone'),g=ph&&ph.closest('.g2');if(g)g.insertAdjacentHTML('afterend',cpfFld('f_cpf','f_cpf_n',r.cpf||''));
+if(!r.id){var h=$('#sheet h2');if(h)h.insertAdjacentHTML('afterend','<button class="btn sec" style="width:100%;margin:4px 0 8px" onclick="qrSheet()">📱 Hóspede preenche os dados pelo QR code<\/button>')}};
+var _sr23=saveRes;saveRes=function(id){var e=$('#err'),c=$('#f_cpf'),cv=c?cpfDig(c.value):null;
+if(cv&&!cpfOk(cv)){e.textContent='CPF inválido. Confira os números ou deixe em branco.';return}
+var n0=S.res.length;_sr23(id);if(cv===null||$('#modal').classList.contains('show'))return;
+var sv=id?fr(id):S.res[n0];if(!sv)return;var G=sv.grp?grpRows(sv):[sv],ch=0;
+G.forEach(function(x){if((x.cpf||'')!=cv){if(x.cpf)x.cpf0=true;x.cpf=cv;ch++}});if(ch){save();render()}};
+var _sy23=stay;stay=function(id){_sy23(id);var r=fr(id),h=$('#sheet h2');if(!r||!h)return;
+h.insertAdjacentHTML('afterend','<div class="mut" style="cursor:pointer;margin:-2px 0 4px" onclick="openForm(fr(\''+id+'\'))">CPF: '+(r.cpf?'<b>'+esc(cpfMask(r.cpf))+'<\/b>':'não informado. Toque para adicionar.')+'<\/div>')};
+var _cs23=cliSheet;cliSheet=function(id){_cs23(id);var c=cliOf(id),t=$('#cl_t'),g=t&&t.closest('.g2');if(!c||!g)return;
+var v=c.cpf||(S.res.filter(function(x){return x.cli==c.id&&x.cpf})[0]||{}).cpf||'';g.insertAdjacentHTML('afterend',cpfFld('cl_c','cl_c_n',v))};
+var _cv23=cliSave;cliSave=async function(id){var e=$('#cl_c'),v=e?cpfDig(e.value):null,m=$('#cl_m');if(v&&!cpfOk(v)){if(m)m.textContent='CPF inválido.';return}
+await _cv23(id);if(v===null||$('#modal').classList.contains('show'))return;var c=cliOf(id);if(!c||(c.cpf||'')==v)return;
+var r=await SB.from('clientes').update({cpf:v||null}).eq('id',id);if(r.error){toast('Cliente salvo, mas o CPF não: '+r.error.message);return}c.cpf=v};
+/* pré-reserva: mostra CPF e leva para a reserva */
+var _ps23=preSheet;preSheet=function(id){_ps23(id);var p=preOf(id);if(!p)return;var h='';
+if(p.origem_envio=='presencial')h+='<div class="card" style="border-color:var(--pri)"><b>📱 Preenchido na recepção pelo QR code<\/b><\/div>';
+h+='<div class="mut" style="margin:2px 0 6px">CPF: <b>'+(p.cpf?esc(cpfMask(p.cpf)):'não informado')+'<\/b><\/div>';
+try{$('#sheet').insertAdjacentHTML('afterbegin',h)}catch(e){}};
+/* QR code para preencher presencialmente */
+function qrSheet(){var L=(S.rooms||[]);$('#sheet').innerHTML='<h2>📱 QR code para o hóspede preencher<\/h2><p class="mut">Use na recepção. O hóspede aponta a câmera do celular para o QR, preenche nome, CPF e telefone no próprio aparelho e envia. Os dados chegam em Pré-reservas para você conferir e criar a reserva. O QR vale por 3 horas e só funciona uma vez.<\/p>'
++'<div class="g2"><div><label>Check-in<\/label><input id="qr_in" type="date" value="'+today()+'"><\/div><div><label>Check-out<\/label><input id="qr_out" type="date" value="'+add(today(),1)+'"><\/div><\/div>'
++'<label>Quantidade de quartos<\/label><select id="qr_q">'+L.map(function(x,i){return '<option value="'+(i+1)+'">'+(i+1)+(i?' quartos':' quarto')+'<\/option>'}).join('')+'<\/select>'
++'<label>Nome do hóspede (opcional)<\/label><input id="qr_n" maxlength="100" autocomplete="off">'
++'<p id="qr_m" style="color:#c0392b;min-height:18px;margin:6px 0 0"><\/p><div class="acts"><button class="btn" onclick="qrCria()">Gerar QR code<\/button><button class="btn sec" onclick="closeM()">Fechar<\/button><\/div>';$('#modal').classList.add('show')}
+async function qrCria(){var m=$('#qr_m'),a=$('#qr_in').value,b=$('#qr_out').value;if(!a||!b){m.textContent='Informe check-in e check-out.';return}if(b<=a){m.textContent='O check-out precisa ser depois do check-in.';return}
+var r=await SB.rpc('uai_criar_link_presencial',{p_nome:$('#qr_n').value,p_entrada:a,p_saida:b,p_quartos:+$('#qr_q').value||1});
+if(r.error){m.textContent=/function|schema/i.test(r.error.message)?'Rode a atualização 16 no Supabase primeiro.':r.error.message;return}
+S.lnk=(S.lnk||[]).concat([r.data]);qrPronto(r.data.id)}
+function qrPronto(id){var l=(S.lnk||[]).filter(function(x){return x.id==id})[0];if(!l)return;var u=lkUrl(l);
+$('#sheet').innerHTML='<h2>QR code pronto<\/h2><div class="card" style="text-align:center"><canvas id="qr_c" style="width:100%;max-width:320px;height:auto;image-rendering:pixelated;background:#fff;border-radius:8px"><\/canvas><div class="mut" style="margin-top:6px">Peça ao hóspede para abrir a câmera do celular e apontar para o QR.<\/div><\/div>'
++'<div class="mut">'+(l.nome?esc(l.nome)+' · ':'')+(l.qtd_quartos>1?l.qtd_quartos+' quartos · ':'')+'Check-in '+lkD(l.entrada)+' · Check-out '+lkD(l.saida)+'<br>Vale até as '+lkHora(l.expira_em)+'. Uso único.<\/div>'
++'<input id="lk_u" readonly value="'+esc(u)+'" onclick="this.select()" style="margin-top:8px"><div class="acts"><button class="btn sec" onclick="lkCopy2()">Copiar link<\/button><button class="btn sec" onclick="qrSheet()">Gerar outro<\/button><\/div><div class="acts"><button class="btn sec" style="color:#c0392b" onclick="qrDel(\''+id+'\')">Cancelar este QR<\/button><button class="btn" onclick="closeM()">Fechar<\/button><\/div>';
+$('#modal').classList.add('show');try{qrDraw($('#qr_c'),u,6)}catch(e){$('#qr_c').outerHTML='<p style="color:#c0392b">Não foi possível desenhar o QR. Use o link abaixo.<\/p>'}}
+async function qrDel(id){var r=await SB.from('pre_links').delete().eq('id',id);if(r.error){toast(r.error.message);return}S.lnk=(S.lnk||[]).filter(function(x){return x.id!=id});qrSheet();toast('QR cancelado.')}
+var _bn23=banner;banner=function(){return '<div class="card" style="border-color:#2f6b3a;cursor:pointer" onclick="qrSheet()"><b style="color:#2f6b3a">📱 QR code para preencher na recepção<\/b><br>O hóspede preenche CPF e dados no próprio celular.<\/div>'+_bn23()};
+
+APP_VER='Versão 23';
 
 initV2();
 render();
