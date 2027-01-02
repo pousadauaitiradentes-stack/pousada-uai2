@@ -30,7 +30,26 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 .chk input{width:auto;margin-top:4px}
 .hp{position:absolute;left:-9999px;top:-9999px;height:0;overflow:hidden}
 .files{font-size:13.5px;color:var(--mut);margin-top:6px}
-.acp{border:1px solid var(--bd);border-radius:12px;padding:10px;margin:10px 0;background:#fff}.acp .rm{background:none;border:0;color:var(--bad);font:inherit;font-size:13.5px;cursor:pointer;padding:4px 0}.btn.sec{background:#e7d6ac;color:var(--pri)}.foot{text-align:center;color:var(--mut);font-size:12.5px;margin-top:18px}
+.foot{text-align:center;color:var(--mut);font-size:12.5px;margin-top:18px}
+.langbar{display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:10px 2px 0}.langbar label{margin:0;font-size:13px}
+.sel{position:relative;display:inline-flex;align-items:center;background:#fff;border:1px solid var(--bd);border-radius:999px;padding:0 10px 0 32px;min-height:44px}.sel svg{position:absolute;left:10px;width:18px;height:18px;fill:none;stroke:var(--pri);stroke-width:2;pointer-events:none}.sel select{border:0;background:transparent;padding:8px 6px;width:auto;min-width:110px;font-weight:600;color:var(--pri);-webkit-appearance:none;appearance:none;border-radius:0}
+.cdbox{margin:0 0 10px;text-align:center;font-weight:700}
+h2{font-size:18px;margin:20px 0 2px}.hint{font-size:13.5px;color:var(--mut);margin:4px 2px 8px}
+.confirm{display:flex;align-items:center;gap:12px;width:100%;margin:14px 0 2px;padding:14px;border:2px solid var(--pri);border-radius:14px;background:#fff;color:var(--pri);font:inherit;text-align:left;cursor:pointer;min-height:64px}
+.confirm .ckc{width:32px;height:32px;border-radius:50%;border:2px solid var(--pri);display:flex;align-items:center;justify-content:center;flex:none}.confirm .ckc svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+.confirm .ct{display:flex;flex-direction:column}.confirm b{font-size:16px}.confirm small{font-size:13px;color:var(--mut);margin-top:2px}
+.confirm.on b,.confirm.on .ct{color:#fff;opacity:1}.confirm.on{background:var(--ok);border-color:var(--ok);color:#fff}.confirm.on .ckc{background:#fff;border-color:#fff}.confirm.on .ckc svg{stroke:var(--ok);opacity:1}.confirm.on small{color:#eaf5e4}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:4px 0 8px;-webkit-overflow-scrolling:touch}
+.tab{flex:none;min-height:44px;padding:8px 16px;border:1.5px solid var(--bd);border-radius:999px;background:#fff;color:var(--tx);font:600 14.5px inherit;cursor:pointer;white-space:nowrap}
+.tab.on{background:var(--pri);border-color:var(--pri);color:var(--onpri)}.tab.done:not(.on){border-color:var(--ok);color:var(--ok)}.tab.add{border-style:dashed;color:var(--pri);background:transparent}.ckm{margin-right:6px}
+.gcard{background:#fff;border:1px solid var(--bd);border-radius:14px;padding:4px 14px 14px;margin-top:4px}
+.seg{display:flex;gap:8px}.seg button{flex:1;min-height:46px;padding:8px;border:1.5px solid var(--bd);border-radius:10px;background:#fff;color:var(--tx);font:600 14.5px inherit;cursor:pointer}.seg button[aria-pressed="true"]{background:var(--pri);border-color:var(--pri);color:var(--onpri)}
+.telq{background:#f7edd2;border:1px solid var(--bd);border-radius:12px;padding:12px;margin-top:14px;font-size:14.5px}.telq .seg{margin-top:10px}
+.lnk{display:block;width:100%;min-height:44px;margin-top:8px;padding:10px 4px;background:none;border:0;color:var(--pri);font:600 14px inherit;text-align:left;cursor:pointer;text-decoration:underline}.lnk.red{color:var(--bad)}
+.fe{font-size:12.5px;color:var(--bad);min-height:4px;margin-top:3px}
+input,select,textarea{font-size:16px;-webkit-appearance:none;appearance:none}input[type=checkbox]{-webkit-appearance:auto;appearance:auto;width:22px;height:22px}
+.chk input{flex:none}.btn{min-height:52px}
+@media (prefers-reduced-motion:no-preference){.confirm,.tab,.seg button{transition:background .15s,border-color .15s,color .15s}}
 </style>
 </head>
 <body>
@@ -38,88 +57,233 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 <div class="wrap">
 <div class="plate"><img src="data:image/png;base64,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" alt="Pousada Uai"></div>
 
-<div id="carregando" class="card"><p style="margin:0">Carregando...</p></div>
+<div class="langbar"><label for="lang" id="lang_l">Idioma</label><span class="sel"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><select id="lang" aria-label="Idioma / Language"></select></span></div>
 
-<div id="invalido" class="card" hidden><h1>Link indisponível</h1><p id="invalido_msg">Este link não é válido ou venceu. Peça um novo QR code na recepção.</p></div>
+<div id="carregando" class="card"><p style="margin:0" id="t_load">Carregando...</p></div>
+
+<div id="invalido" class="card" hidden><h1 id="t_inv">Link indisponível</h1><p id="invalido_msg"></p></div>
 
 <form id="form" class="card" hidden autocomplete="on" novalidate>
-<div id="cd" class="box" hidden style="margin:0 0 10px;text-align:center;font-weight:700"></div>
-<h1>Ficha de check-in</h1>
-<p>Preencha seus dados para o registro da hospedagem. Você não precisa criar conta.</p>
+<div id="cd" class="box cdbox" hidden></div>
+<h1 id="t_title">Ficha de check-in</h1>
+<p id="t_intro"></p>
 <div class="box" id="res_n"></div>
 
-<label class="chk"><input id="pres" type="checkbox"><span><b>Confirmo que estou hospedado(a) na Pousada Uai nesta data.</b></span></label>
+<button type="button" id="conf" class="confirm" aria-pressed="false"><span class="ckc" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span><span class="ct"><b id="conf_t"></b><small id="conf_d"></small></span></button>
+<p class="hint" id="conf_n"></p>
 
-<h1 style="margin-top:18px;font-size:18px">Titular da reserva</h1>
-<label for="nome">Nome completo</label><input id="nome" autocomplete="name" maxlength="100">
-<label for="cpf">CPF</label><input id="cpf" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="000.000.000-00"><div id="cpf_n" style="font-size:12.5px;margin-top:3px;color:var(--bad)"></div>
-<div class="g2"><div><label for="tel">WhatsApp (opcional)</label><input id="tel" type="tel" inputmode="tel" autocomplete="tel" maxlength="20"></div><div><label for="email">E-mail (opcional)</label><input id="email" type="email" autocomplete="email" maxlength="120"></div></div>
-
-<h1 style="margin-top:18px;font-size:18px">Acompanhantes</h1>
-<p>Adicione cada pessoa que está com você. Para crianças sem CPF, deixe o CPF em branco.</p>
-<div id="acps"></div>
-<button type="button" class="btn sec" id="addacp" style="margin-top:6px">+ Adicionar acompanhante</button>
+<h2 id="t_g"></h2>
+<p class="hint" id="t_gh"></p>
+<div id="tabs" class="tabs" role="tablist"></div>
+<div id="gform" class="gcard"></div>
 
 <div class="hp" aria-hidden="true"><label>Não preencha este campo<input id="website" tabindex="-1" autocomplete="off"></label></div>
-<label class="chk"><input id="ok" type="checkbox"><span>Autorizo a Pousada Uai a guardar estes dados apenas para o registro da minha hospedagem.</span></label>
+<label class="chk"><input id="ok" type="checkbox"><span id="t_ok"></span></label>
 <div class="err" id="erro" role="alert"></div>
-<button class="btn" id="enviar" type="submit">Enviar ficha</button>
+<button class="btn" id="enviar" type="submit"></button>
 </form>
 
 <div id="pronto" class="card" hidden>
-<h1 style="color:var(--ok)">Ficha recebida</h1>
+<h1 style="color:var(--ok)" id="t_done"></h1>
 <p id="pronto_msg"></p>
-<p>Obrigado! A recepção já recebeu seus dados. Pode fechar esta página e aproveitar a estadia.</p>
+<p id="t_donef"></p>
 </div>
 
 <div class="foot">Pousada Uai<br>Travessa do Chafariz, 73, centro<br>(32) 3355-2446 e (32) 9 9936-5388</div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
+var LANGS=[['pt','Português'],['en','English'],['es','Español'],['fr','Français'],['de','Deutsch'],['it','Italiano'],['zh','中文'],['ja','日本語']];
+var LOC={pt:'pt-BR',en:'en-GB',es:'es-ES',fr:'fr-FR',de:'de-DE',it:'it-IT',zh:'zh-CN',ja:'ja-JP'};
+var TX={
+pt:{title:'Ficha de check-in',intro:'Preencha os dados de cada hóspede para o registro da hospedagem. Você não precisa criar conta.',lang:'Idioma',loading:'Carregando...',
+ inv_t:'Link indisponível',inv_m:'Este link não é válido, já foi usado ou venceu. Peça um novo QR code na recepção.',exp_m:'O tempo deste link terminou. Peça um novo QR code na recepção.',net:'Não foi possível carregar a página. Verifique a internet e tente de novo.',
+ cd:'Este link vale por mais {t}',res:'Reserva de',in_:'Entrada',out_:'Saída',
+ c_off:'Toque aqui para confirmar suas datas',c_on:'Datas confirmadas',c_d:'Check-in {a} · Check-out {b}',c_n:'O horário do seu check-in é registrado automaticamente (horário de Brasília).',
+ g_t:'Hóspedes',g_h:'Cada pessoa tem a sua ficha. Toque nos botões para trocar de hóspede.',g:'Hóspede {n}',add:'+ Adicionar hóspede',rem:'Remover este hóspede',same:'Copiar nacionalidade, procedência e destino do Hóspede 1',
+ nome:'Nome completo',doc:'Documento',cpf:'CPF',pass:'Passaporte',f_cpf:'Número do CPF',f_pass:'Número do passaporte',nac:'Nacionalidade',pro:'Profissão',prc:'Procedência (de onde você está vindo)',dst:'Destino (para onde vai depois)',city:'Cidade e país',
+ tel:'Telefone com DDD (WhatsApp)',tel_o:'Telefone (opcional)',tel_q:'O número que temos é {t}. Está correto?',tel_y:'Sim, está correto',tel_n:'Não, informar outro',
+ ok:'Autorizo a Pousada Uai a guardar estes dados apenas para o registro da hospedagem.',send:'Enviar ficha',sending:'Enviando...',
+ d_t:'Ficha recebida',d_m:'Protocolo {p} · {q} (horário de Brasília) · {n}',d_n1:'1 hóspede',d_nn:'{n} hóspedes',d_f:'Obrigado! A recepção já recebeu seus dados. Pode fechar esta página e aproveitar a estadia.',
+ cpf_bad:'CPF inválido, confira os números.',
+ e_conf:'Toque no botão para confirmar suas datas de hospedagem.',e_g:'Hóspede {n}: {m}',e_nome:'informe o nome completo.',e_cpf:'confira o CPF.',e_pass:'informe o número do passaporte (5 a 20 letras ou números).',e_nac:'informe a nacionalidade.',e_pro:'informe a profissão.',e_prc:'informe de onde está vindo.',e_dst:'informe para onde vai.',e_tel:'informe o telefone com DDD.',e_telq:'diga se o número está correto.',
+ e_ok:'Marque a autorização de uso dos dados.',e_send:'Não foi possível enviar. Tente de novo.',e_many:'Muitos envios neste momento. Tente de novo em alguns minutos.',foot:'Pousada Uai'},
+en:{title:'Check-in form',intro:'Fill in the details of each guest for the accommodation register. You do not need to create an account.',lang:'Language',loading:'Loading...',
+ inv_t:'Link unavailable',inv_m:'This link is not valid, has already been used or has expired. Please ask the front desk for a new QR code.',exp_m:'This link has expired. Please ask the front desk for a new QR code.',net:'The page could not be loaded. Check your internet connection and try again.',
+ cd:'This link is valid for {t} more',res:'Booking for',in_:'Check-in',out_:'Check-out',
+ c_off:'Tap here to confirm your dates',c_on:'Dates confirmed',c_d:'Check-in {a} · Check-out {b}',c_n:'Your check-in time is recorded automatically (Brasília time).',
+ g_t:'Guests',g_h:'Each person has their own form. Use the buttons to switch between guests.',g:'Guest {n}',add:'+ Add guest',rem:'Remove this guest',same:'Copy nationality, origin and destination from Guest 1',
+ nome:'Full name',doc:'Document',cpf:'CPF (Brazil)',pass:'Passport',f_cpf:'CPF number',f_pass:'Passport number',nac:'Nationality',pro:'Occupation',prc:'Coming from (where you are arriving from)',dst:'Going to (where you go next)',city:'City and country',
+ tel:'Phone number with area code (WhatsApp)',tel_o:'Phone number (optional)',tel_q:'The number we have is {t}. Is it correct?',tel_y:'Yes, it is correct',tel_n:'No, enter another',
+ ok:'I authorize Pousada Uai to keep this data only for the registration of my stay.',send:'Send form',sending:'Sending...',
+ d_t:'Form received',d_m:'Reference {p} · {q} (Brasília time) · {n}',d_n1:'1 guest',d_nn:'{n} guests',d_f:'Thank you! The front desk has received your details. You can close this page and enjoy your stay.',
+ cpf_bad:'Invalid CPF, please check the numbers.',
+ e_conf:'Tap the button to confirm your stay dates.',e_g:'Guest {n}: {m}',e_nome:'enter the full name.',e_cpf:'check the CPF.',e_pass:'enter the passport number (5 to 20 letters or digits).',e_nac:'enter the nationality.',e_pro:'enter the occupation.',e_prc:'enter where you are coming from.',e_dst:'enter where you are going next.',e_tel:'enter the phone number with area code.',e_telq:'tell us if the number is correct.',
+ e_ok:'Please tick the data authorization.',e_send:'Could not send. Please try again.',e_many:'Too many submissions right now. Please try again in a few minutes.',foot:'Pousada Uai'},
+es:{title:'Ficha de check-in',intro:'Complete los datos de cada huésped para el registro del alojamiento. No necesita crear una cuenta.',lang:'Idioma',loading:'Cargando...',
+ inv_t:'Enlace no disponible',inv_m:'Este enlace no es válido, ya se usó o venció. Pida un nuevo código QR en la recepción.',exp_m:'El tiempo de este enlace terminó. Pida un nuevo código QR en la recepción.',net:'No se pudo cargar la página. Revise su conexión a internet e inténtelo de nuevo.',
+ cd:'Este enlace es válido por {t} más',res:'Reserva de',in_:'Entrada',out_:'Salida',
+ c_off:'Toque aquí para confirmar sus fechas',c_on:'Fechas confirmadas',c_d:'Check-in {a} · Check-out {b}',c_n:'La hora de su check-in se registra automáticamente (hora de Brasilia).',
+ g_t:'Huéspedes',g_h:'Cada persona tiene su propia ficha. Use los botones para cambiar de huésped.',g:'Huésped {n}',add:'+ Añadir huésped',rem:'Quitar este huésped',same:'Copiar nacionalidad, procedencia y destino del Huésped 1',
+ nome:'Nombre completo',doc:'Documento',cpf:'CPF (Brasil)',pass:'Pasaporte',f_cpf:'Número de CPF',f_pass:'Número de pasaporte',nac:'Nacionalidad',pro:'Profesión',prc:'Procedencia (de dónde viene)',dst:'Destino (a dónde va después)',city:'Ciudad y país',
+ tel:'Teléfono con código de área (WhatsApp)',tel_o:'Teléfono (opcional)',tel_q:'El número que tenemos es {t}. ¿Es correcto?',tel_y:'Sí, es correcto',tel_n:'No, indicar otro',
+ ok:'Autorizo a Pousada Uai a guardar estos datos solo para el registro de mi estancia.',send:'Enviar ficha',sending:'Enviando...',
+ d_t:'Ficha recibida',d_m:'Protocolo {p} · {q} (hora de Brasilia) · {n}',d_n1:'1 huésped',d_nn:'{n} huéspedes',d_f:'¡Gracias! La recepción ya recibió sus datos. Puede cerrar esta página y disfrutar de su estancia.',
+ cpf_bad:'CPF no válido, revise los números.',
+ e_conf:'Toque el botón para confirmar las fechas de su estancia.',e_g:'Huésped {n}: {m}',e_nome:'indique el nombre completo.',e_cpf:'revise el CPF.',e_pass:'indique el número de pasaporte (de 5 a 20 letras o números).',e_nac:'indique la nacionalidad.',e_pro:'indique la profesión.',e_prc:'indique de dónde viene.',e_dst:'indique a dónde va.',e_tel:'indique el teléfono con código de área.',e_telq:'diga si el número es correcto.',
+ e_ok:'Marque la autorización de uso de los datos.',e_send:'No se pudo enviar. Inténtelo de nuevo.',e_many:'Demasiados envíos en este momento. Inténtelo de nuevo en unos minutos.',foot:'Pousada Uai'},
+fr:{title:"Fiche d'enregistrement",intro:"Renseignez les informations de chaque client pour le registre de l'hébergement. Vous n'avez pas besoin de créer de compte.",lang:'Langue',loading:'Chargement...',
+ inv_t:'Lien indisponible',inv_m:"Ce lien n'est pas valide, a déjà été utilisé ou a expiré. Demandez un nouveau QR code à la réception.",exp_m:"Le délai de ce lien est écoulé. Demandez un nouveau QR code à la réception.",net:"La page n'a pas pu être chargée. Vérifiez votre connexion internet et réessayez.",
+ cd:'Ce lien est valable encore {t}',res:'Réservation de',in_:'Arrivée',out_:'Départ',
+ c_off:'Touchez ici pour confirmer vos dates',c_on:'Dates confirmées',c_d:'Arrivée {a} · Départ {b}',c_n:"L'heure de votre arrivée est enregistrée automatiquement (heure de Brasília).",
+ g_t:'Clients',g_h:'Chaque personne a sa propre fiche. Utilisez les boutons pour changer de client.',g:'Client {n}',add:'+ Ajouter un client',rem:'Retirer ce client',same:'Copier nationalité, provenance et destination du Client 1',
+ nome:'Nom complet',doc:'Document',cpf:'CPF (Brésil)',pass:'Passeport',f_cpf:'Numéro de CPF',f_pass:'Numéro de passeport',nac:'Nationalité',pro:'Profession',prc:"Provenance (d'où vous venez)",dst:'Destination (où vous allez ensuite)',city:'Ville et pays',
+ tel:'Téléphone avec indicatif (WhatsApp)',tel_o:'Téléphone (facultatif)',tel_q:'Le numéro que nous avons est {t}. Est-il correct ?',tel_y:'Oui, il est correct',tel_n:'Non, en saisir un autre',
+ ok:"J'autorise la Pousada Uai à conserver ces données uniquement pour l'enregistrement de mon séjour.",send:'Envoyer la fiche',sending:'Envoi...',
+ d_t:'Fiche reçue',d_m:'Référence {p} · {q} (heure de Brasília) · {n}',d_n1:'1 client',d_nn:'{n} clients',d_f:'Merci ! La réception a bien reçu vos informations. Vous pouvez fermer cette page et profiter de votre séjour.',
+ cpf_bad:'CPF invalide, vérifiez les chiffres.',
+ e_conf:'Touchez le bouton pour confirmer les dates de votre séjour.',e_g:'Client {n} : {m}',e_nome:'indiquez le nom complet.',e_cpf:'vérifiez le CPF.',e_pass:'indiquez le numéro de passeport (5 à 20 lettres ou chiffres).',e_nac:'indiquez la nationalité.',e_pro:'indiquez la profession.',e_prc:"indiquez d'où vous venez.",e_dst:'indiquez où vous allez.',e_tel:"indiquez le téléphone avec l'indicatif.",e_telq:'dites si le numéro est correct.',
+ e_ok:"Cochez l'autorisation d'utilisation des données.",e_send:"Envoi impossible. Veuillez réessayer.",e_many:'Trop d\'envois en ce moment. Réessayez dans quelques minutes.',foot:'Pousada Uai'},
+de:{title:'Check-in-Formular',intro:'Bitte tragen Sie die Daten jedes Gastes für das Gästeverzeichnis ein. Sie müssen kein Konto anlegen.',lang:'Sprache',loading:'Lädt...',
+ inv_t:'Link nicht verfügbar',inv_m:'Dieser Link ist ungültig, wurde schon benutzt oder ist abgelaufen. Bitte fragen Sie an der Rezeption nach einem neuen QR-Code.',exp_m:'Die Zeit für diesen Link ist abgelaufen. Bitte fragen Sie an der Rezeption nach einem neuen QR-Code.',net:'Die Seite konnte nicht geladen werden. Prüfen Sie Ihre Internetverbindung und versuchen Sie es erneut.',
+ cd:'Dieser Link ist noch {t} gültig',res:'Buchung von',in_:'Anreise',out_:'Abreise',
+ c_off:'Hier tippen, um Ihre Daten zu bestätigen',c_on:'Daten bestätigt',c_d:'Anreise {a} · Abreise {b}',c_n:'Ihre Check-in-Zeit wird automatisch erfasst (Brasília-Zeit).',
+ g_t:'Gäste',g_h:'Jede Person hat ein eigenes Formular. Wechseln Sie mit den Schaltflächen zwischen den Gästen.',g:'Gast {n}',add:'+ Gast hinzufügen',rem:'Diesen Gast entfernen',same:'Staatsangehörigkeit, Herkunft und Ziel von Gast 1 übernehmen',
+ nome:'Vollständiger Name',doc:'Ausweisdokument',cpf:'CPF (Brasilien)',pass:'Reisepass',f_cpf:'CPF-Nummer',f_pass:'Reisepassnummer',nac:'Staatsangehörigkeit',pro:'Beruf',prc:'Herkunft (woher Sie kommen)',dst:'Ziel (wohin Sie danach reisen)',city:'Stadt und Land',
+ tel:'Telefonnummer mit Vorwahl (WhatsApp)',tel_o:'Telefonnummer (optional)',tel_q:'Unsere Nummer lautet {t}. Ist sie korrekt?',tel_y:'Ja, sie ist korrekt',tel_n:'Nein, andere eingeben',
+ ok:'Ich erlaube der Pousada Uai, diese Daten ausschließlich für die Erfassung meines Aufenthalts zu speichern.',send:'Formular senden',sending:'Wird gesendet...',
+ d_t:'Formular erhalten',d_m:'Referenz {p} · {q} (Brasília-Zeit) · {n}',d_n1:'1 Gast',d_nn:'{n} Gäste',d_f:'Vielen Dank! Die Rezeption hat Ihre Daten erhalten. Sie können diese Seite schließen und Ihren Aufenthalt genießen.',
+ cpf_bad:'Ungültige CPF, bitte Ziffern prüfen.',
+ e_conf:'Tippen Sie auf die Schaltfläche, um Ihre Aufenthaltsdaten zu bestätigen.',e_g:'Gast {n}: {m}',e_nome:'bitte den vollständigen Namen eingeben.',e_cpf:'bitte die CPF prüfen.',e_pass:'bitte die Reisepassnummer eingeben (5 bis 20 Buchstaben oder Ziffern).',e_nac:'bitte die Staatsangehörigkeit eingeben.',e_pro:'bitte den Beruf eingeben.',e_prc:'bitte eingeben, woher Sie kommen.',e_dst:'bitte eingeben, wohin Sie reisen.',e_tel:'bitte die Telefonnummer mit Vorwahl eingeben.',e_telq:'bitte angeben, ob die Nummer korrekt ist.',
+ e_ok:'Bitte die Datenschutzerlaubnis ankreuzen.',e_send:'Senden nicht möglich. Bitte erneut versuchen.',e_many:'Zu viele Einsendungen im Moment. Bitte in einigen Minuten erneut versuchen.',foot:'Pousada Uai'},
+it:{title:'Scheda di check-in',intro:"Compili i dati di ogni ospite per il registro dell'alloggio. Non è necessario creare un account.",lang:'Lingua',loading:'Caricamento...',
+ inv_t:'Link non disponibile',inv_m:'Questo link non è valido, è già stato usato o è scaduto. Chieda un nuovo codice QR alla reception.',exp_m:'Il tempo di questo link è terminato. Chieda un nuovo codice QR alla reception.',net:'Impossibile caricare la pagina. Controlli la connessione internet e riprovi.',
+ cd:'Questo link è valido ancora per {t}',res:'Prenotazione di',in_:'Arrivo',out_:'Partenza',
+ c_off:'Tocchi qui per confermare le date',c_on:'Date confermate',c_d:'Check-in {a} · Check-out {b}',c_n:"L'orario del check-in viene registrato automaticamente (ora di Brasília).",
+ g_t:'Ospiti',g_h:'Ogni persona ha la propria scheda. Usi i pulsanti per cambiare ospite.',g:'Ospite {n}',add:'+ Aggiungi ospite',rem:'Rimuovi questo ospite',same:"Copia nazionalità, provenienza e destinazione dell'Ospite 1",
+ nome:'Nome completo',doc:'Documento',cpf:'CPF (Brasile)',pass:'Passaporto',f_cpf:'Numero CPF',f_pass:'Numero di passaporto',nac:'Nazionalità',pro:'Professione',prc:'Provenienza (da dove arriva)',dst:'Destinazione (dove va dopo)',city:'Città e paese',
+ tel:'Telefono con prefisso (WhatsApp)',tel_o:'Telefono (facoltativo)',tel_q:'Il numero in nostro possesso è {t}. È corretto?',tel_y:'Sì, è corretto',tel_n:'No, inserirne un altro',
+ ok:'Autorizzo la Pousada Uai a conservare questi dati solo per la registrazione del mio soggiorno.',send:'Invia la scheda',sending:'Invio in corso...',
+ d_t:'Scheda ricevuta',d_m:'Riferimento {p} · {q} (ora di Brasília) · {n}',d_n1:'1 ospite',d_nn:'{n} ospiti',d_f:'Grazie! La reception ha ricevuto i suoi dati. Può chiudere questa pagina e godersi il soggiorno.',
+ cpf_bad:'CPF non valido, controlli i numeri.',
+ e_conf:'Tocchi il pulsante per confermare le date del soggiorno.',e_g:'Ospite {n}: {m}',e_nome:'inserisca il nome completo.',e_cpf:'controlli il CPF.',e_pass:'inserisca il numero di passaporto (da 5 a 20 lettere o cifre).',e_nac:'inserisca la nazionalità.',e_pro:'inserisca la professione.',e_prc:'inserisca da dove arriva.',e_dst:'inserisca dove va.',e_tel:'inserisca il telefono con prefisso.',e_telq:'indichi se il numero è corretto.',
+ e_ok:"Spunti l'autorizzazione all'uso dei dati.",e_send:'Invio non riuscito. Riprovi.',e_many:'Troppi invii al momento. Riprovi tra qualche minuto.',foot:'Pousada Uai'},
+zh:{title:'入住登记表',intro:'请填写每位住客的信息，用于住宿登记。无需注册账号。',lang:'语言',loading:'加载中...',
+ inv_t:'链接不可用',inv_m:'此链接无效、已被使用或已过期。请向前台索取新的二维码。',exp_m:'此链接已超时。请向前台索取新的二维码。',net:'无法加载页面。请检查网络后重试。',
+ cd:'此链接还有 {t} 有效',res:'预订人',in_:'入住',out_:'退房',
+ c_off:'点击此处确认您的日期',c_on:'日期已确认',c_d:'入住 {a} · 退房 {b}',c_n:'您的入住时间将自动记录（巴西利亚时间）。',
+ g_t:'住客',g_h:'每位住客填写各自的登记表。点击按钮切换住客。',g:'住客 {n}',add:'+ 添加住客',rem:'删除此住客',same:'复制住客 1 的国籍、来源地和目的地',
+ nome:'全名',doc:'证件',cpf:'CPF（巴西）',pass:'护照',f_cpf:'CPF 号码',f_pass:'护照号码',nac:'国籍',pro:'职业',prc:'来源地（从哪里来）',dst:'目的地（之后去哪里）',city:'城市和国家',
+ tel:'电话（含区号，WhatsApp）',tel_o:'电话（选填）',tel_q:'我们登记的号码是 {t}。是否正确？',tel_y:'是，正确',tel_n:'不，输入其他号码',
+ ok:'我授权 Pousada Uai 仅为办理我的住宿登记而保存这些信息。',send:'提交登记表',sending:'正在提交...',
+ d_t:'已收到登记表',d_m:'编号 {p} · {q}（巴西利亚时间）· {n}',d_n1:'1 位住客',d_nn:'{n} 位住客',d_f:'谢谢！前台已收到您的信息。您可以关闭此页面，祝您住宿愉快。',
+ cpf_bad:'CPF 无效，请检查数字。',
+ e_conf:'请点击按钮确认您的住宿日期。',e_g:'住客 {n}：{m}',e_nome:'请填写全名。',e_cpf:'请检查 CPF。',e_pass:'请填写护照号码（5 至 20 位字母或数字）。',e_nac:'请填写国籍。',e_pro:'请填写职业。',e_prc:'请填写来源地。',e_dst:'请填写目的地。',e_tel:'请填写含区号的电话。',e_telq:'请说明号码是否正确。',
+ e_ok:'请勾选数据使用授权。',e_send:'无法提交，请重试。',e_many:'目前提交过多，请几分钟后重试。',foot:'Pousada Uai'},
+ja:{title:'チェックイン登録票',intro:'宿泊者名簿のため、宿泊されるお一人ずつの情報をご入力ください。アカウント登録は不要です。',lang:'言語',loading:'読み込み中...',
+ inv_t:'リンクは利用できません',inv_m:'このリンクは無効、使用済み、または期限切れです。フロントで新しいQRコードをお受け取りください。',exp_m:'このリンクの有効時間が終了しました。フロントで新しいQRコードをお受け取りください。',net:'ページを読み込めませんでした。インターネット接続を確認して、もう一度お試しください。',
+ cd:'このリンクの有効時間はあと {t} です',res:'ご予約者',in_:'チェックイン',out_:'チェックアウト',
+ c_off:'ここをタップして日程を確認',c_on:'日程を確認しました',c_d:'チェックイン {a} · チェックアウト {b}',c_n:'チェックインの時刻は自動的に記録されます（ブラジリア時間）。',
+ g_t:'宿泊者',g_h:'お一人ずつ登録票があります。ボタンで宿泊者を切り替えてください。',g:'宿泊者 {n}',add:'+ 宿泊者を追加',rem:'この宿泊者を削除',same:'宿泊者1の国籍・出発地・行き先をコピー',
+ nome:'氏名',doc:'身分証明書',cpf:'CPF（ブラジル）',pass:'パスポート',f_cpf:'CPF番号',f_pass:'パスポート番号',nac:'国籍',pro:'職業',prc:'出発地（どこから来ましたか）',dst:'行き先（この後どこへ行きますか）',city:'都市と国',
+ tel:'電話番号（市外局番付き、WhatsApp）',tel_o:'電話番号（任意）',tel_q:'登録されている番号は {t} です。正しいですか？',tel_y:'はい、正しいです',tel_n:'いいえ、別の番号を入力',
+ ok:'宿泊登録の目的に限り、これらの情報を Pousada Uai が保管することに同意します。',send:'登録票を送信',sending:'送信中...',
+ d_t:'登録票を受け付けました',d_m:'受付番号 {p} · {q}（ブラジリア時間）· {n}',d_n1:'1名',d_nn:'{n}名',d_f:'ありがとうございます。フロントに情報が届きました。このページを閉じて、ご滞在をお楽しみください。',
+ cpf_bad:'CPFが正しくありません。数字をご確認ください。',
+ e_conf:'ボタンをタップして宿泊日程を確認してください。',e_g:'宿泊者 {n}：{m}',e_nome:'氏名を入力してください。',e_cpf:'CPFをご確認ください。',e_pass:'パスポート番号を入力してください（英数字5〜20文字）。',e_nac:'国籍を入力してください。',e_pro:'職業を入力してください。',e_prc:'出発地を入力してください。',e_dst:'行き先を入力してください。',e_tel:'市外局番付きの電話番号を入力してください。',e_telq:'番号が正しいかどうかを選択してください。',
+ e_ok:'データ利用への同意にチェックを入れてください。',e_send:'送信できませんでした。もう一度お試しください。',e_many:'現在、送信が集中しています。数分後にもう一度お試しください。',foot:'Pousada Uai'}
+};
+
 var URL_DB='https://rwcfqfxqlhrrbphzispc.supabase.co',KEY='sb_publishable_SaCsNWugj6PHiBJcBLuwgQ_oroUS9H3';
 function $(i){return document.getElementById(i)}
+var F=new URLSearchParams(location.search).get('f')||'',sb=null,tm=null,LANG='pt',INFO=null,OFF=0,CONF=false,G=[],CUR=0,SENT=false;
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function t(k,v){var s=(TX[LANG]&&TX[LANG][k])||TX.pt[k]||k;if(v)for(var x in v)s=s.split('{'+x+'}').join(v[x]);return s}
+function fd(d){try{return new Date(d+'T12:00:00Z').toLocaleDateString(LOC[LANG],{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})}catch(e){return d}}
 function show(id){['carregando','invalido','form','pronto'].forEach(function(k){$(k).hidden=k!=id})}
 function erro(m){$('erro').textContent=m||''}
-function br(d){return d?String(d).slice(8,10)+'/'+String(d).slice(5,7)+'/'+String(d).slice(0,4):''}
-function cpfOk(d){d=String(d).replace(/\D/g,'');if(d.length!=11||/^(\d)\1{10}$/.test(d))return false;for(var t=9;t<11;t++){var s=0;for(var i=0;i<t;i++)s+=d[i]*(t+1-i);if((s*10)%11%10!=d[t])return false}return true}
+function cpfOk(d){d=String(d).replace(/\D/g,'');if(d.length!=11||/^(\d)\1{10}$/.test(d))return false;for(var n=9;n<11;n++){var s=0;for(var i=0;i<n;i++)s+=d[i]*(n+1-i);if((s*10)%11%10!=d[n])return false}return true}
 function mask(v){var d=String(v).replace(/\D/g,'').slice(0,11);if(d.length>9)return d.slice(0,3)+'.'+d.slice(3,6)+'.'+d.slice(6,9)+'-'+d.slice(9);if(d.length>6)return d.slice(0,3)+'.'+d.slice(3,6)+'.'+d.slice(6);if(d.length>3)return d.slice(0,3)+'.'+d.slice(3);return d}
-var F=new URLSearchParams(location.search).get('f')||'',sb=null,tm=null,NA=0;
-function acpAdd(){if(document.querySelectorAll('.acp').length>=10){erro('Máximo de 10 acompanhantes.');return}NA++;var d=document.createElement('div');d.className='acp';
-d.innerHTML='<label>Nome completo do acompanhante</label><input class="an" maxlength="100" autocomplete="off"><label>CPF (se tiver)</label><input class="ac" inputmode="numeric" maxlength="14" placeholder="000.000.000-00" autocomplete="off"><div class="am" style="font-size:12.5px;color:var(--bad);min-height:4px"></div><button type="button" class="rm">Remover acompanhante</button>';
-d.querySelector('.ac').addEventListener('input',function(){this.value=mask(this.value);var x=this.value.replace(/\D/g,'');d.querySelector('.am').textContent=x.length==11&&!cpfOk(x)?'CPF inválido, confira os números.':''});
-d.querySelector('.rm').addEventListener('click',function(){d.remove()});$('acps').appendChild(d)}
+function newG(){return {nome:'',dt:'cpf',doc:'',nac:'',pro:'',prc:'',dst:'',tel:'',telok:null}}
+function digits(s){return String(s||'').replace(/\D/g,'')}
+/* primeiro campo com problema de um hóspede (mesmas regras do servidor) */
+function gErr(i){var g=G[i];if(g.nome.trim().length<3)return 'nome';
+ if(g.dt=='cpf'){if(!cpfOk(g.doc))return 'cpf'}else if(!/^[A-Za-z0-9]{5,20}$/.test(g.doc.replace(/[\s.\-]/g,'')))return 'pass';
+ if(g.nac.trim().length<2)return 'nac';if(g.pro.trim().length<2)return 'pro';if(g.prc.trim().length<2)return 'prc';if(g.dst.trim().length<2)return 'dst';
+ if(i==0){if(INFO&&INFO.tel){if(g.telok===null)return 'telq';if(g.telok===false&&(digits(g.tel).length<10||digits(g.tel).length>15))return 'tel'}else if(digits(g.tel).length<10||digits(g.tel).length>15)return 'tel'}
+ else if(g.tel&&(digits(g.tel).length<8||digits(g.tel).length>15))return 'tel';
+ return null}
+function renderLang(){document.documentElement.lang=LANG=='zh'?'zh-CN':LANG=='ja'?'ja':LANG;document.title=t('title')+' | Pousada Uai';
+ $('lang_l').textContent=t('lang');$('t_load').textContent=t('loading');$('t_inv').textContent=t('inv_t');$('t_title').textContent=t('title');$('t_intro').textContent=t('intro');
+ $('t_g').textContent=t('g_t');$('t_gh').textContent=t('g_h');$('t_ok').textContent=t('ok');$('t_done').textContent=t('d_t');$('t_donef').textContent=t('d_f');
+ if(!SENT)$('enviar').textContent=t('send');$('conf_n').textContent=t('c_n');
+ if(INFO){$('res_n').innerHTML=esc(t('res'))+' <b>'+esc(INFO.nome||'')+'</b><br>'+esc(t('in_'))+' '+esc(fd(INFO.entrada))+' · '+esc(t('out_'))+' '+esc(fd(INFO.saida));
+  $('conf_d').textContent=t('c_d',{a:fd(INFO.entrada),b:fd(INFO.saida)})}
+ $('conf_t').textContent=CONF?t('c_on'):t('c_off');
+ if(!$('invalido').hidden&&$('invalido').getAttribute('data-k'))$('invalido_msg').textContent=t($('invalido').getAttribute('data-k'));
+ renderTabs();renderGuest();if(tm)tick()}
+function renderTabs(){var h='';G.forEach(function(g,i){var ok=!gErr(i);h+='<button type="button" role="tab" class="tab'+(i==CUR?' on':'')+(ok?' done':'')+'" aria-selected="'+(i==CUR)+'" data-i="'+i+'">'+(ok?'<span class="ckm">✓</span>':'')+esc(t('g',{n:i+1}))+'</button>'});
+ if(G.length<10)h+='<button type="button" class="tab add" data-add="1">'+esc(t('add'))+'</button>';$('tabs').innerHTML=h}
+function fld(id,label,val,extra){return '<label for="g_'+id+'">'+esc(label)+'</label><input id="g_'+id+'" data-f="'+id+'" value="'+esc(val)+'" '+(extra||'')+'>'}
+function renderGuest(){var g=G[CUR],i=CUR,h='';
+ h+=fld('nome',t('nome'),g.nome,'autocomplete="'+(i==0?'name':'off')+'" autocapitalize="words" maxlength="100"');
+ h+='<label>'+esc(t('doc'))+'</label><div class="seg" role="group"><button type="button" data-dt="cpf" aria-pressed="'+(g.dt=='cpf')+'">'+esc(t('cpf'))+'</button><button type="button" data-dt="passaporte" aria-pressed="'+(g.dt!='cpf')+'">'+esc(t('pass'))+'</button></div>';
+ h+=fld('doc',g.dt=='cpf'?t('f_cpf'):t('f_pass'),g.doc,(g.dt=='cpf'?'inputmode="numeric" maxlength="14" placeholder="000.000.000-00"':'maxlength="24" autocapitalize="characters"')+' autocomplete="off" autocorrect="off" spellcheck="false"')+'<div class="fe" id="g_doc_n"></div>';
+ h+=fld('nac',t('nac'),g.nac,'maxlength="60" autocomplete="off"')+fld('pro',t('pro'),g.pro,'maxlength="80" autocomplete="off"');
+ if(i>0)h+='<button type="button" class="lnk" data-same="1">'+esc(t('same'))+'</button>';
+ h+=fld('prc',t('prc'),g.prc,'maxlength="100" placeholder="'+esc(t('city'))+'" autocomplete="off"')+fld('dst',t('dst'),g.dst,'maxlength="100" placeholder="'+esc(t('city'))+'" autocomplete="off"');
+ if(i==0&&INFO&&INFO.tel){h+='<div class="telq"><div>'+esc(t('tel_q',{t:INFO.tel})).replace(esc(INFO.tel),'<b>'+esc(INFO.tel)+'</b>')+'</div><div class="seg"><button type="button" data-tok="1" aria-pressed="'+(g.telok===true)+'">'+esc(t('tel_y'))+'</button><button type="button" data-tok="0" aria-pressed="'+(g.telok===false)+'">'+esc(t('tel_n'))+'</button></div></div>';
+  if(g.telok===false)h+=fld('tel',t('tel'),g.tel,'type="tel" inputmode="tel" maxlength="24" autocomplete="tel"')}
+ else h+=fld('tel',i==0?t('tel'):t('tel_o'),g.tel,'type="tel" inputmode="tel" maxlength="24" autocomplete="'+(i==0?'tel':'off')+'"');
+ if(i>0)h+='<button type="button" class="lnk red" data-rm="1">'+esc(t('rem'))+'</button>';
+ $('gform').innerHTML=h;var d=G[CUR].doc;if(G[CUR].dt=='cpf'&&d){var n=$('g_doc_n');if(digits(d).length==11&&!cpfOk(d))n.textContent=t('cpf_bad')}}
+function goto_(i,field){CUR=Math.max(0,Math.min(i,G.length-1));renderTabs();renderGuest();var e=field&&$('g_'+field);if(e){try{e.focus();if(e.scrollIntoView)e.scrollIntoView({block:'center'})}catch(x){}}}
+$('tabs').addEventListener('click',function(ev){var b=ev.target.closest?ev.target.closest('button'):null;if(!b)return;if(b.getAttribute('data-add')){if(G.length<10){G.push(newG());goto_(G.length-1)}return}var i=b.getAttribute('data-i');if(i!==null)goto_(+i)});
+$('gform').addEventListener('input',function(ev){var e=ev.target,f=e.getAttribute('data-f'),g=G[CUR];if(!f)return;
+ if(f=='doc'){if(g.dt=='cpf'){e.value=mask(e.value);var n=$('g_doc_n');n.textContent=digits(e.value).length==11&&!cpfOk(e.value)?t('cpf_bad'):''}else e.value=e.value.toUpperCase()}
+ g[f]=e.value;renderTabsKeep()});
+function renderTabsKeep(){var c=document.activeElement;renderTabs();if(c&&c.id&&$(c.id)&&$(c.id)!==c){}}
+$('gform').addEventListener('click',function(ev){var b=ev.target.closest?ev.target.closest('button'):null;if(!b)return;var g=G[CUR];
+ if(b.getAttribute('data-dt')){var d=b.getAttribute('data-dt');if(g.dt!=d){g.dt=d;g.doc='';renderGuest()}return}
+ if(b.getAttribute('data-tok')!==null){g.telok=b.getAttribute('data-tok')=='1';if(g.telok)g.tel='';renderGuest();renderTabs();return}
+ if(b.getAttribute('data-same')){var f=G[0];g.nac=f.nac;g.prc=f.prc;g.dst=f.dst;renderGuest();renderTabs();return}
+ if(b.getAttribute('data-rm')){G.splice(CUR,1);CUR=Math.max(0,CUR-1);renderTabs();renderGuest();return}});
+$('conf').addEventListener('click',function(){CONF=!CONF;$('conf').setAttribute('aria-pressed',CONF);$('conf').className='confirm'+(CONF?' on':'');$('conf_t').textContent=CONF?t('c_on'):t('c_off');if(CONF)erro('')});
+$('lang').addEventListener('change',function(){LANG=this.value;try{localStorage.setItem('uai_lang',LANG)}catch(e){}renderLang()});
+function tick(){if(!INFO||!INFO.expira)return;var s=Math.floor((new Date(INFO.expira).getTime()-(Date.now()-OFF))/1000),cd=$('cd');
+ if(s<=0){clearInterval(tm);tm=null;$('invalido').setAttribute('data-k','exp_m');$('invalido_msg').textContent=t('exp_m');show('invalido');return}
+ var h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60,p=function(n){return (n<10?'0':'')+n};cd.hidden=false;cd.textContent='⏱ '+t('cd',{t:p(h)+':'+p(m)+':'+p(x)});cd.style.color=s<600?'#b0301f':''}
+function bad(k){$('invalido').setAttribute('data-k',k);$('invalido_msg').textContent=t(k);show('invalido')}
 async function init(){
-  if(!window.supabase){$('invalido_msg').textContent='Não foi possível carregar a página. Verifique a internet e tente de novo.';show('invalido');return}
-  if(!F){show('invalido');return}
+  var o=$('lang');o.innerHTML=LANGS.map(function(l){return '<option value="'+l[0]+'">'+l[1]+'</option>'}).join('');
+  try{var sv=localStorage.getItem('uai_lang');if(sv&&TX[sv])LANG=sv}catch(e){}
+  o.value=LANG;G=[newG()];renderLang();
+  if(!window.supabase){bad('net');return}
+  if(!F){bad('inv_m');return}
   sb=supabase.createClient(URL_DB,KEY);
   var r=await sb.rpc('uai_ficha_info',{p_codigo:F});
-  if(r.error){$('invalido_msg').textContent=r.error.message||'Link inválido.';show('invalido');return}
-  $('res_n').innerHTML='Reserva de <b>'+String(r.data.nome||'').replace(/</g,'&lt;')+'</b><br>Entrada '+br(r.data.entrada)+' · Saída '+br(r.data.saida);
-  if(r.data.nome)$('nome').value=r.data.nome;
-  if(r.data.expira){var off=r.data.agora?Date.now()-new Date(r.data.agora).getTime():0,fim=new Date(r.data.expira).getTime(),cd=$('cd');cd.hidden=false;
-    var tick=function(){var s=Math.floor((fim-(Date.now()-off))/1000);if(s<=0){clearInterval(tm);$('invalido_msg').textContent='O tempo deste link terminou. Peça um novo QR code na recepção.';show('invalido');return}
-      var h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60,p=function(n){return (n<10?'0':'')+n};cd.textContent='⏱ Este link vale por mais '+p(h)+':'+p(m)+':'+p(x);cd.style.color=s<600?'#b0301f':''};
-    tm=setInterval(tick,1000);tick()}
+  if(r.error){bad('inv_m');return}
+  INFO=r.data;OFF=INFO.agora?Date.now()-new Date(INFO.agora).getTime():0;renderLang();
+  if(INFO.expira){tm=setInterval(tick,1000);tick()}
   show('form')}
-$('cpf').addEventListener('input',function(){this.value=mask(this.value);var d=this.value.replace(/\D/g,'');$('cpf_n').textContent=d.length==11&&!cpfOk(d)?'CPF inválido, confira os números.':''});
-$('addacp').addEventListener('click',acpAdd);
 $('form').addEventListener('submit',async function(ev){ev.preventDefault();erro('');
-  var nome=$('nome').value.trim(),cpf=$('cpf').value.replace(/\D/g,''),tel=$('tel').value.replace(/\D/g,'');
-  if(!$('pres').checked)return erro('Marque a confirmação de que você está hospedado(a).');
-  if(nome.length<3)return erro('Informe seu nome completo.');
-  if(!cpfOk(cpf))return erro('Confira o seu CPF: ele não parece válido.');
-  if(tel&&(tel.length<10||tel.length>13))return erro('Informe o WhatsApp com DDD ou deixe em branco.');
-  var A=[],ok=true;document.querySelectorAll('.acp').forEach(function(d,i){var n=d.querySelector('.an').value.trim(),c=d.querySelector('.ac').value.replace(/\D/g,'');
-    if(!ok)return;if(n.length<3){ok=false;erro('Informe o nome completo do acompanhante '+(i+1)+'.');return}if(c&&!cpfOk(c)){ok=false;erro('Confira o CPF do acompanhante '+(i+1)+'.');return}A.push({nome:n,cpf:c})});
-  if(!ok)return;
-  if(!$('ok').checked)return erro('Marque a autorização de uso dos dados.');
-  var b=$('enviar');b.disabled=true;b.textContent='Enviando...';
-  try{var r=await sb.rpc('uai_ficha_enviar',{p_codigo:F,p:{nome:nome,cpf:cpf,telefone:tel,email:$('email').value.trim(),acompanhantes:A,presenca:true,aceite:true,website:$('website').value}});
-    if(r.error)throw new Error(r.error.message);
-    clearInterval(tm);$('pronto_msg').textContent='Protocolo '+String(r.data).slice(0,8).toUpperCase()+' · '+new Date().toLocaleString('pt-BR')+(A.length?' · titular e '+A.length+(A.length==1?' acompanhante':' acompanhantes'):' · titular');show('pronto');window.scrollTo(0,0)
-  }catch(e){erro(e.message||'Não foi possível enviar. Tente de novo.');b.disabled=false;b.textContent='Enviar ficha'}
+  if(!CONF){erro(t('e_conf'));try{$('conf').scrollIntoView({block:'center'})}catch(e){}return}
+  for(var i=0;i<G.length;i++){var k=gErr(i);if(k){goto_(i,k=='telq'?null:(k=='cpf'||k=='pass'?'doc':k));erro(t('e_g',{n:i+1,m:t('e_'+k)}));return}}
+  if(!$('ok').checked)return erro(t('e_ok'));
+  var b=$('enviar');b.disabled=true;b.textContent=t('sending');
+  var H=G.map(function(g,i){var tok=!!(i==0&&INFO&&INFO.tel&&g.telok===true);return {nome:g.nome.trim(),doc_tipo:g.dt,doc:g.dt=='cpf'?digits(g.doc):g.doc.replace(/[\s.\-]/g,'').toUpperCase(),nacionalidade:g.nac.trim(),profissao:g.pro.trim(),procedencia:g.prc.trim(),destino:g.dst.trim(),telefone:tok?'':digits(g.tel),tel_confere:tok}});
+  try{var r=await sb.rpc('uai_ficha_enviar',{p_codigo:F,p:{hospedes:H,confirmou:true,aceite:true,idioma:LANG,website:$('website').value}});
+    if(r.error)throw new Error(r.error.message||'');
+    clearInterval(tm);tm=null;SENT=true;
+    var q;try{q=new Date(Date.now()-OFF).toLocaleString(LOC[LANG],{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'America/Sao_Paulo'})}catch(e){q=''}
+    $('pronto_msg').textContent=t('d_m',{p:String(r.data).slice(0,8).toUpperCase(),q:q,n:H.length==1?t('d_n1'):t('d_nn',{n:H.length})});show('pronto');window.scrollTo(0,0)
+  }catch(e){var m=String(e.message||''),x=/HOSPEDE_DADOS:(\d+):(\w+)/.exec(m);
+    if(x){var kk=x[2]=='doc'?(G[x[1]-1]&&G[x[1]-1].dt=='cpf'?'cpf':'pass'):x[2];goto_(+x[1]-1,x[2]);erro(t('e_g',{n:Math.min(+x[1],G.length),m:t('e_'+kk)||t('e_send')}))}
+    else if(/LINK_INVALIDO/.test(m)){bad('inv_m')}else if(/MUITOS_ENVIOS/.test(m))erro(t('e_many'));else erro(t('e_send'));
+    b.disabled=false;b.textContent=t('send')}
 });
 init();
+
 </script>
 </body>
 </html>
