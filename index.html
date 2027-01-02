@@ -1519,7 +1519,40 @@ clearInterval(FIC_TM);FIC_TM=setInterval(async function(){if(!$('#fic_w')){clear
 var q=await SB.from('fichas').select('*').eq('link_id',l.id);if(q.data&&q.data.length){clearInterval(FIC_TM);clearInterval(window.QR_CT);S.fic=(S.fic||[]).filter(function(x){return x.id!=q.data[0].id}).concat(q.data);try{if(navigator.vibrate)navigator.vibrate(200)}catch(e){}toast('Ficha recebida!');ficSheet(q.data[0].id);render()}},4000)}
 async function ficQrDel(lid){clearInterval(FIC_TM);clearInterval(window.QR_CT);var r=await SB.from('ficha_links').delete().eq('id',lid);if(r.error){toast(r.error.message);return}closeM();toast('Cancelado.')}
 
-APP_VER='Versão 25';
+/* ===== Versão 26: ficha com vários hóspedes, horário de Brasília e check-in automático ===== */
+function ficQuando(t){try{return new Date(t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'America/Sao_Paulo'})}catch(e){return String(t)}}
+function ficHosp(f){if(f.hospedes&&f.hospedes.length)return f.hospedes;var L=[{nome:f.nome,doc_tipo:'cpf',doc:f.cpf,telefone:f.telefone}];(f.acompanhantes||[]).forEach(function(a){L.push({nome:a.nome,doc_tipo:a.cpf?'cpf':'',doc:a.cpf||''})});return L}
+function ficDoc(h){if(!h.doc)return 'Documento não informado';return h.doc_tipo=='passaporte'?'Passaporte '+h.doc:'CPF '+cpfMask(h.doc)}
+function ficIn(f){return f.checkin_em||f.criado_em}
+function ficHtml(h,n){var w=waLink(h.telefone);return '<div class="card"><b>Hóspede '+n+'<\/b><div>'+esc(h.nome)+'<\/div><div class="mut">'+esc(ficDoc(h))+'<\/div>'
++(h.nacionalidade?'<div class="mut">Nacionalidade: '+esc(h.nacionalidade)+' · Profissão: '+esc(h.profissao||'')+'<\/div>':'')
++(h.procedencia?'<div class="mut">Vem de: '+esc(h.procedencia)+' · Vai para: '+esc(h.destino||'')+'<\/div>':'')
++(h.telefone?'<div class="mut">Telefone '+esc(h.telefone)+(w?' <a class="wa" href="'+w+'" target="_blank" rel="noopener">Abrir<\/a>':'')+'<\/div>':'')+'<\/div>'}
+function ficSheet(fid){var f=(S.fic||[]).filter(function(x){return x.id==fid})[0];if(!f)return;var i=ficInfo(f),r=i.r,H=ficHosp(f);
+var d0=H[0]&&H[0].doc_tipo=='cpf'?H[0].doc:'',dif=r&&r.cpf&&d0&&cpfDig(r.cpf)!=cpfDig(d0);
+$('#sheet').innerHTML='<h2 style="margin-bottom:2px">Ficha de check-in<\/h2><div class="mut">Protocolo '+ficProt(f)+' · '+(f.status=='conferida'?'<b style="color:#2f6b3a">Conferida<\/b>':'<b style="color:#b8860b">Recebida, falta conferir<\/b>')+(f.idioma&&f.idioma!='pt'?' · idioma '+esc(f.idioma):'')+'<\/div>'
++'<div class="card"><b>Reserva<\/b><div>'+(r?esc(r.guest)+' · '+i.G.map(function(x){return esc(room(x.room).name)}).join(', '):'Reserva não encontrada')+'<\/div>'+(r?'<div class="mut">'+dbr(r.in)+' a '+dbr(r.out)+(f.datas_confirmadas?' · datas confirmadas pelo hóspede':'')+'<\/div>':'')+'<\/div>'
++H.map(function(h,k){return ficHtml(h,k+1)}).join('')
++(dif?'<div class="card" style="color:#c0392b;font-size:13px">⚠ O CPF do hóspede 1 é diferente do que está na reserva ('+esc(cpfMask(r.cpf))+'). O da reserva não será trocado.<\/div>':'')
++'<div class="card" style="border-color:#2f6b3a">✅ Check-in registrado pelo próprio hóspede em <b>'+ficQuando(ficIn(f))+'<\/b> (horário de Brasília)'+(f.status=='conferida'&&f.conferida_em?'<br>Conferida pela recepção em '+ficQuando(f.conferida_em):'')+'<\/div>'
++'<div class="acts">'+(f.status=='recebida'?'<button class="btn" onclick="ficConf(\''+fid+'\')">Conferir e registrar check-in<\/button>':'')+'<button class="btn sec" onclick="ficPrint(\''+fid+'\')">Imprimir ou salvar em PDF<\/button><\/div><div class="acts"><button class="btn sec" onclick="closeM()">Fechar<\/button><\/div>';
+$('#modal').classList.add('show')}
+async function ficConf(fid){var f=(S.fic||[]).filter(function(x){return x.id==fid})[0];if(!f)return;var u={status:'conferida',conferida_em:new Date().toISOString(),conferida_por:ME.id};
+var q=await SB.from('fichas').update(u).eq('id',fid);if(q.error){toast(q.error.message);return}Object.assign(f,u);
+var i=ficInfo(f),ch=0,ci=0,H=ficHosp(f),h0=H[0]||{};
+i.G.forEach(function(x){if(!x.cpf&&h0.doc_tipo=='cpf'&&h0.doc){x.cpf=cpfDig(h0.doc);ch++}if(!x.phone&&h0.telefone){x.phone=h0.telefone;ch++}if(x.status=='reservada'&&!x.cancel){x.status='hospedado';if(!x.cin)x.cin=ficIn(f);ci++}});
+if(ch||ci){save();render()}
+ficSheet(fid);toast('Ficha conferida'+(ci?', check-in registrado':'')+(ch?' e dados guardados na reserva.':'.'))}
+function ficPrint(fid){var f=(S.fic||[]).filter(function(x){return x.id==fid})[0];if(!f)return;var i=ficInfo(f),r=i.r,H=ficHosp(f);
+var h='<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ficha de check-in '+ficProt(f)+'<\/title><style>body{font:15px/1.5 Arial,sans-serif;color:#222;max-width:760px;margin:0 auto;padding:18px}h1{font-size:20px;margin:0}h2{font-size:15px;border-bottom:1px solid #999;margin:18px 0 6px;padding-bottom:3px}table{width:100%;border-collapse:collapse}td,th{border:1px solid #bbb;padding:5px 8px;text-align:left;font-size:13px;vertical-align:top}.m{color:#555;font-size:13px}.no-print{margin:0 0 14px}button{font:inherit;padding:10px 16px}@media print{.no-print{display:none}}<\/style><\/head><body><div class="no-print"><button onclick="window.print()">Imprimir ou salvar em PDF<\/button><\/div>'
++'<h1>Pousada Uai: ficha de check-in e registro de hóspedes<\/h1><div class="m">Comprovante de comparecimento · Protocolo '+ficProt(f)+'<\/div>'
++'<h2>Reserva<\/h2><div>'+(r?esc(r.guest)+' · '+i.G.map(function(x){return esc(room(x.room).name)}).join(', ')+'<br>Entrada '+dbr(r.in)+' · Saída '+dbr(r.out):'-')+'<\/div>'
++'<h2>Hóspedes ('+H.length+')<\/h2><table><tr><th>#<\/th><th>Nome<\/th><th>Documento<\/th><th>Nacionalidade<\/th><th>Profissão<\/th><th>Procedência<\/th><th>Destino<\/th><th>Telefone<\/th><\/tr>'
++H.map(function(x,k){return '<tr><td>'+(k+1)+'<\/td><td>'+esc(x.nome)+'<\/td><td>'+esc(ficDoc(x))+'<\/td><td>'+esc(x.nacionalidade||'')+'<\/td><td>'+esc(x.profissao||'')+'<\/td><td>'+esc(x.procedencia||'')+'<\/td><td>'+esc(x.destino||'')+'<\/td><td>'+esc(x.telefone||'')+'<\/td><\/tr>'}).join('')+'<\/table>'
++'<h2>Confirmação<\/h2><div>O hóspede confirmou as datas de entrada e saída e informou os dados acima em <b>'+ficQuando(ficIn(f))+'<\/b> (horário de Brasília), por QR code, no próprio aparelho, e autorizou o uso dos dados para o registro da hospedagem.'+(f.status=='conferida'&&f.conferida_em?'<br>Conferida pela recepção em '+ficQuando(f.conferida_em)+'.':'')+'<\/div><\/body><\/html>';
+try{var w=window.open(URL.createObjectURL(new Blob([h],{type:'text/html'})),'_blank');if(!w)toast('O navegador bloqueou a janela. Permita pop-ups e tente de novo.')}catch(e){toast('Não foi possível abrir a impressão.')}}
+
+APP_VER='Versão 26';
 
 initV2();
 render();
